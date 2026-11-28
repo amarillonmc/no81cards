@@ -21,7 +21,6 @@ function c28328484.initial_effect(c)
 	--copy?
 	local e3=Effect.CreateEffect(c)
 	e3:SetDescription(aux.Stringid(28328484,0))
-	e3:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
 	e3:SetType(EFFECT_TYPE_IGNITION)
 	e3:SetRange(LOCATION_FZONE)
 	e3:SetCountLimit(1)
@@ -100,6 +99,7 @@ function c28328484.cpop(e,tp,eg,ep,ev,re,r,rp)
 	e1:SetOperation(function(e,tp,eg,ep,ev,re,r,rp)
 		local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS) or Group.CreateGroup()
 		for tc in aux.Next(g) do tc:CreateEffectRelation(e) tc:CreateEffectRelation(e1) end
+		if #g>0 then Duel.HintSelection(g) end
 		op(e,tp,eg,ep,ev,re,r,rp)
 		for tc in aux.Next(g) do tc:ReleaseEffectRelation(e) tc:ReleaseEffectRelation(e1) end
 		end)

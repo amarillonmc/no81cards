@@ -79,15 +79,16 @@ function c28315443.setfilter(c,e,tp,fc)
 	return c:IsSetCard(0x283) and (c:IsSSetable() and (fc or c:IsType(TYPE_FIELD)) or c:IsType(TYPE_MONSTER) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEDOWN_DEFENSE) and Duel.GetMZoneCount(tp)>0)
 end
 function c28315443.settg(e,tp,eg,ep,ev,re,r,rp,chk,chkc,exc)
-	local fc=e:IsHasType(EFFECT_TYPE_ACTIVATE) and not e:GetHandler():IsOnField() and Duel.GetSZoneCount(tp)>1 and true
+	local fc=(not e:IsHasType(EFFECT_TYPE_ACTIVATE) or e:GetHandler():IsOnField()) and Duel.GetSZoneCount(tp)>0 or Duel.GetSZoneCount(tp)>1
 	if chk==0 then return Duel.IsExistingMatchingCard(c28315443.setfilter,tp,LOCATION_DECK,0,1,exc,e,tp,fc) end
 end
 function c28315443.cfilter(c)
 	return c:IsType(TYPE_TUNER) and c:IsFaceup()
 end
 function c28315443.setop(e,tp,eg,ep,ev,re,r,rp)
+	local fc=Duel.GetSZoneCount(tp)>0
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)
-	local tc=Duel.SelectMatchingCard(tp,c28315443.setfilter,tp,LOCATION_DECK,0,1,1,nil,e,tp,true):GetFirst()
+	local tc=Duel.SelectMatchingCard(tp,c28315443.setfilter,tp,LOCATION_DECK,0,1,1,nil,e,tp,fc):GetFirst()
 	if not tc then return end
 	if tc:IsType(TYPE_SPELL+TYPE_TRAP) then
 		Duel.SSet(tp,tc)

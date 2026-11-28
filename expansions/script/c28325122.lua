@@ -7,7 +7,7 @@ function c28325122.initial_effect(c)
 	e1:SetCode(EVENT_FREE_CHAIN)
 	e1:SetCountLimit(1,28325122+EFFECT_COUNT_CODE_OATH)
 	e1:SetCost(c28325122.cost)
-	--e1:SetTarget(c28325122.target)
+	e1:SetTarget(c28325122.target)
 	e1:SetOperation(c28325122.activate)
 	c:RegisterEffect(e1)
 	--copy(spsummon)
@@ -41,6 +41,9 @@ function c28325122.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.SelectMatchingCard(tp,c28325122.costfilter,tp,LOCATION_DECK,0,1,1,nil,e,tp,eg,ep,ev,re,r,rp)
 	Duel.SendtoGrave(g,REASON_COST)
 	Duel.SetTargetCard(g)
+end
+function c28325122.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return e:IsCostChecked() end
 end
 function c28325122.activate(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetFirstTarget()
@@ -131,6 +134,7 @@ function c28325122.cpop(e,tp,eg,ep,ev,re,r,rp)
 	e1:SetOperation(function(e,tp,eg,ep,ev,re,r,rp)
 		local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS) or Group.CreateGroup()
 		for tc in aux.Next(g) do tc:CreateEffectRelation(e) tc:CreateEffectRelation(e1) end
+		if #g>0 then Duel.HintSelection(g) end
 		op(e,tp,eg,ep,ev,re,r,rp)
 		for tc in aux.Next(g) do tc:ReleaseEffectRelation(e) tc:ReleaseEffectRelation(e1) end
 		end)
