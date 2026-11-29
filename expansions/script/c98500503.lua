@@ -11,10 +11,10 @@ function c98500503.initial_effect(c)
 	e1:SetCode(EFFECT_SPSUMMON_CONDITION)
 	e1:SetValue(aux.AssaultModeLimit)
 	c:RegisterEffect(e1)
-	--salvage
+	--spsummon
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(98500503,0))
-	e2:SetCategory(CATEGORY_SEARCH+CATEGORY_TOHAND)
+	e2:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_TODECK)
 	e2:SetType(EFFECT_TYPE_IGNITION)
 	e2:SetRange(LOCATION_HAND)
 	e2:SetCountLimit(1,98500503)
@@ -52,21 +52,22 @@ function c98500503.initial_effect(c)
 	c:RegisterEffect(e5)
 end
 c98500503.assault_name=93483212
-function c98500503.thfilter(c)
-	return c:IsSetCard(0x42) and c:IsType(TYPE_SPELL+TYPE_TRAP) and c:IsAbleToHand()
+function c98500503.thfilter(c,e,tp)
+	return c:IsSetCard(0x42) and c:IsType(TYPE_MONSTER) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 function c98500503.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(c98500503.thfilter,tp,LOCATION_DECK,0,1,nil) and not e:GetHandler():IsPublic() end
-	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
+	local c=e:GetHandler()
+	if chk==0 then return Duel.IsExistingMatchingCard(c98500503.thfilter,tp,LOCATION_HAND,0,1,nil,e,tp) and not c:IsPublic() and c:IsAbleToDeck() end
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND)
+	Duel.SetOperationInfo(0,CATEGORY_TODECK,c,1,0,0)
 end
 function c98500503.thop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if Duel.ConfirmCards(1-tp,c)~=0 then
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-		local g=Duel.SelectMatchingCard(tp,c98500503.thfilter,tp,LOCATION_DECK,0,1,1,nil)
+		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+		local g=Duel.SelectMatchingCard(tp,c98500503.thfilter,tp,LOCATION_HAND,0,1,1,nil,e,tp)
 		if g:GetCount()>0 then
-			Duel.SendtoHand(g,nil,REASON_EFFECT)
-			Duel.ConfirmCards(1-tp,g)
+			Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)
 			Duel.BreakEffect()
 			Duel.SendtoDeck(c,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
 		end

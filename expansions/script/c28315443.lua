@@ -28,6 +28,7 @@ function c28315443.initial_effect(c)
 	e2:SetCode(EVENT_SUMMON_SUCCESS)
 	e2:SetProperty(EFFECT_FLAG_DELAY)
 	--e2:SetCountLimit(1,28315443+1)
+	e2:SetCost(c28315443.setcost)
 	e2:SetTarget(c28315443.settg)
 	e2:SetOperation(c28315443.setop)
 	c:RegisterEffect(e2)
@@ -70,35 +71,54 @@ function c28315443.spop(e,tp,eg,ep,ev,re,r,rp)
 		e0:SetType(EFFECT_TYPE_SINGLE)
 		e0:SetCode(EFFECT_UPDATE_LEVEL)
 		e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-		e0:SetValue(ct)
+		e0:SetValue(3)
 		e0:SetReset(RESET_EVENT+RESETS_STANDARD)
 		tc:RegisterEffect(e0)
 	end
 end
-function c28315443.setfilter(c,e,tp,fc)
-	return c:IsSetCard(0x283) and (c:IsSSetable() and (fc or c:IsType(TYPE_FIELD)) or c:IsType(TYPE_MONSTER) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEDOWN_DEFENSE) and Duel.GetMZoneCount(tp)>0)
+function c28315443.setcost(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsPlayerCanDiscardDeckAsCost(tp,1) end
+	Duel.DiscardDeck(tp,1,REASON_COST)
+end
+function c28315443.setfilter(c,e,tp)
+	return c:IsSetCard(0x283) and (c:IsSSetable() or c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEDOWN_DEFENSE))
+end
+function c28315443.gcheck(g,tp,mt,st)
+	return g:FilterCount(Card.IsType,nil,TYPE_MONSTER)<=mt and g:FilterCount(Card.IsType,nil,TYPE_FIELD)<=1 and g:FilterCount(Card.IsType,nil,TYPE_SPELL+TYPE_TRAP)-g:FilterCount(Card.IsType,nil,TYPE_FIELD)<=st and g:GetClassCount(Card.GetLocation)==#g 
 end
 function c28315443.settg(e,tp,eg,ep,ev,re,r,rp,chk,chkc,exc)
-	local fc=(not e:IsHasType(EFFECT_TYPE_ACTIVATE) or e:GetHandler():IsOnField()) and Duel.GetSZoneCount(tp)>0 or Duel.GetSZoneCount(tp)>1
-	if chk==0 then return Duel.IsExistingMatchingCard(c28315443.setfilter,tp,LOCATION_DECK,0,1,exc,e,tp,fc) end
+	local mt=Duel.IsPlayerAffectedByEffect(tp,59822133) and Duel.GetMZoneCount(tp)>0 and 1 or Duel.GetMZoneCount(tp)
+	local st=(not e:IsHasType(EFFECT_TYPE_ACTIVATE) or e:GetHandler():IsOnField()) and Duel.GetSZoneCount(tp) or Duel.GetSZoneCount(tp)-1
+	local exg=e:IsHasType(EFFECT_TYPE_ACTIVATE) and Group.FromCards(e:GetHandler()) or Group.CreateGroup()
+	if exc then exg:AddCard(exc) end
+	local g=Duel.GetMatchingGroup(c28315443.setfilter,tp,LOCATION_HAND+LOCATION_DECK,0,exg,e,tp)
+	if chk==0 then return g:CheckSubGroup(c28315443.gcheck,1,2,tp,mt,st) end
 end
-function c28315443.cfilter(c)
-	return c:IsType(TYPE_TUNER) and c:IsFaceup()
+function c28315443.tgfilter(c)
+	return c:IsSetCard(0x283) and c:IsAbleToGrave()
 end
 function c28315443.setop(e,tp,eg,ep,ev,re,r,rp)
-	local fc=Duel.GetSZoneCount(tp)>0
+	local mt=Duel.IsPlayerAffectedByEffect(tp,59822133) and Duel.GetMZoneCount(tp)>0 and 1 or Duel.GetMZoneCount(tp)
+	local st=Duel.GetSZoneCount(tp)
+	local g=Duel.GetMatchingGroup(c28315443.setfilter,tp,LOCATION_HAND+LOCATION_DECK,0,nil,e,tp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)
-	local tc=Duel.SelectMatchingCard(tp,c28315443.setfilter,tp,LOCATION_DECK,0,1,1,nil,e,tp,fc):GetFirst()
-	if not tc then return end
-	if tc:IsType(TYPE_SPELL+TYPE_TRAP) then
-		Duel.SSet(tp,tc)
-	else
-		Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEDOWN_DEFENSE)
-		Duel.ConfirmCards(1-tp,tc)
+	local sg=g:SelectSubGroup(tp,c28315443.gcheck,false,1,2,tp,mt,st)
+	if not sg or #sg==0 then return end
+	local res=sg:IsExists(Card.IsLocation,1,nil,LOCATION_HAND)
+	local mg=sg:Filter(Card.IsType,nil,TYPE_MONSTER)
+	if #mg>0 then
+		sg:Sub(mg)
+		Duel.SpecialSummon(mg,0,tp,tp,false,false,POS_FACEDOWN_DEFENSE)
+		Duel.ConfirmCards(1-tp,mg)
 	end
-	if Duel.IsExistingMatchingCard(c28315443.cfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) and Duel.IsPlayerCanDiscardDeck(tp,3) and Duel.SelectYesNo(tp,aux.Stringid(28315443,2)) then
+	Duel.SSet(tp,sg)
+	if res and Duel.IsExistingMatchingCard(c28315443.tgfilter,tp,LOCATION_HAND+LOCATION_DECK,0,1,nil) and Duel.SelectYesNo(tp,aux.Stringid(28315443,2)) then
 		Duel.BreakEffect()
-		Duel.DiscardDeck(tp,3,REASON_EFFECT)
+		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
+		local tg=Duel.SelectMatchingCard(tp,c28315443.tgfilter,tp,LOCATION_HAND+LOCATION_DECK,0,1,1,nil)
+		if #tg>0 then
+			Duel.SendtoGrave(tg,REASON_EFFECT)
+		end
 	end
 end
 function c28315443.cost(e,tp,eg,ep,ev,re,r,rp,chk)

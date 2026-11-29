@@ -31,7 +31,7 @@ function s.deckmat(c)
 	return c:IsSetCard(0xf5) and c:IsType(TYPE_MONSTER)
 end
 function s.fusfilter1(c,e,tp,mg)
-	return c:IsType(TYPE_FUSION) and c:IsAttribute(ATTRIBUTE_DARK) and c:IsRace(RACE_DRAGON)
+	return c:IsType(TYPE_FUSION) and c:IsAttribute(ATTRIBUTE_DARK)
 		and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false)
 		and c:CheckFusionMaterial(mg,nil,tp)
 end
@@ -153,7 +153,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		Duel.AdjustAll()
 		if sg:FilterCount(Card.IsLocation,nil,LOCATION_MZONE)<2 then return end
 		local xg=Duel.GetMatchingGroup(function(c)
-			return c:IsType(TYPE_XYZ) and c:IsXyzSummonable(sg,2,2)
+			return c:IsType(TYPE_XYZ) and c:IsSetCard(0xf5) and c:IsXyzSummonable(sg,2,2)
 		end,tp,LOCATION_EXTRA,0,nil)
 		if xg:GetCount()>0 and Duel.GetLocationCountFromEx(tp,tp,sg,TYPE_XYZ)>0 then
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)

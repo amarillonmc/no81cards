@@ -61,7 +61,7 @@ function s.ryoshufilter(c)
 end
 
 function s.drcon(e,tp,eg,ep,ev,re,r,rp)
-	return Duel.IsExistingMatchingCard(s.ryoshufilter,tp,LOCATION_MZONE,0,1,nil)
+	return Duel.IsExistingMatchingCard(s.ryoshufilter,tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,nil)
 end
 
 --自己场上·额外卡组中可以破坏的「织巢」怪兽
@@ -101,6 +101,6 @@ function s.drop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
 	local dg=g:Select(tp,1,ct,nil)
 	if #dg>0 and Duel.Destroy(dg,REASON_EFFECT)>0 then
-		Duel.Draw(tp,1,REASON_EFFECT)
+		Duel.Draw(tp,#dg,REASON_EFFECT)
 	end
 end

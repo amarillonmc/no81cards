@@ -36,14 +36,26 @@ function s.ctop(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsCanRemoveCounter(tp,1,0,0x52c6,4,REASON_COST) end
-	Duel.RemoveCounter(tp,1,0,0x52c6,4,REASON_COST)
+	local maxn=math.min(6,math.floor(Duel.GetCounter(tp,1,0,0x52c6)/4))
+	local n=1
+	if maxn>1 then
+		local t={}
+		local i
+		for i=1,maxn do t[i]=i end
+		n=Duel.AnnounceNumber(tp,table.unpack(t))
+	end
+	e:SetLabel(n)
+	Duel.RemoveCounter(tp,1,0,0x52c6,n*4,REASON_COST)
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
-	local t={}
-	local i=1
-	for i=1,6 do t[i]=i end
-	e:SetLabel(Duel.AnnounceNumber(tp,table.unpack(t)))
+	local n=e:GetLabel()
+	local packed=n
+	local i
+	for i=1,n do
+		packed=packed+Duel.AnnounceNumber(tp,1,2,3,4,5,6)*7^i
+	end
+	e:SetLabel(packed)
 	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK+LOCATION_GRAVE)
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_GRAVE+LOCATION_HAND)
 end
@@ -56,11 +68,40 @@ end
 function s.spfilter(c,e,tp)
 	return c:IsSetCard(0x52c6) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP)
 end
+function s.thop(e,tp)
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+	local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.thfilter),tp,LOCATION_DECK+LOCATION_GRAVE,0,1,1,nil)
+	if g:GetCount()>0 then
+		Duel.SendtoHand(g,nil,REASON_EFFECT)
+		Duel.ConfirmCards(1-tp,g)
+	end
+end
+function s.spop(e,tp)
+	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.spfilter),tp,LOCATION_GRAVE+LOCATION_HAND,0,1,1,nil,e,tp)
+	if g:GetCount()>0 then
+		Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)
+	end
+end
+function s.atkop(e,tp)
+	local e1=Effect.CreateEffect(e:GetHandler())
+	e1:SetType(EFFECT_TYPE_FIELD)
+	e1:SetCode(EFFECT_UPDATE_ATTACK)
+	e1:SetTargetRange(LOCATION_MZONE,0)
+	e1:SetTarget(aux.TargetBoolFunction(Card.IsSetCard,0x52c6))
+	e1:SetValue(500)
+	e1:SetReset(RESET_PHASE+PHASE_END)
+	Duel.RegisterEffect(e1,tp)
+	local e2=e1:Clone()
+	e2:SetCode(EFFECT_UPDATE_DEFENSE)
+	Duel.RegisterEffect(e2,tp)
+end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	if not e:GetHandler():IsRelateToEffect(e) then return end
-	if Duel.IsExistingMatchingCard(s.mwfilter,tp,LOCATION_ONFIELD,0,1,nil) and ((Duel.GetFlagEffect(tp,id)==0) or (Duel.GetFlagEffect(tp,id+o)==0) or (Duel.GetFlagEffect(tp,id+2*o)==0)) then 
+	if Duel.IsExistingMatchingCard(s.mwfilter,tp,LOCATION_ONFIELD,0,1,nil) then
 		local b1=Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK+LOCATION_GRAVE,0,1,nil) and Duel.GetFlagEffect(tp,id)==0
-		local b2=Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_GRAVE+LOCATION_HAND,0,1,nil,e,tp) and Duel.GetFlagEffect(tp,id+o)==0
+		local b2=Duel.IsExistingMatchingCard(aux.NecroValleyFilter(s.spfilter),tp,LOCATION_GRAVE+LOCATION_HAND,0,1,nil,e,tp) and Duel.GetFlagEffect(tp,id+o)==0
 		local b3=Duel.GetFlagEffect(tp,id+2*o)==0
 		if not (b1 or b2 or b3) then return end
 		local op=aux.SelectFromOptions(tp,
@@ -68,58 +109,33 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
 			{b2,aux.Stringid(id,2),2},
 			{b3,aux.Stringid(id,3),3})
 		if op==1 then
-			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-			local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.thfilter),tp,LOCATION_DECK+LOCATION_GRAVE,0,1,1,nil)
-			if g:GetCount()>0 then
-				Duel.SendtoHand(g,nil,REASON_EFFECT)
-				Duel.ConfirmCards(1-tp,g)
-			end
+			s.thop(e,tp)
 			Duel.RegisterFlagEffect(tp,id,RESET_PHASE+PHASE_END,0,1)
 		elseif op==2 then
-			if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
-			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-			local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.spfilter),tp,LOCATION_GRAVE+LOCATION_HAND,0,1,1,nil,e,tp)
-			if g:GetCount()>0 then
-				Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)
-			end
+			s.spop(e,tp)
 			Duel.RegisterFlagEffect(tp,id+o,RESET_PHASE+PHASE_END,0,1)
 		elseif op==3 then
-			local e1=Effect.CreateEffect(e:GetHandler())
-			e1:SetType(EFFECT_TYPE_FIELD)
-			e1:SetCode(EFFECT_UPDATE_ATTACK)
-			e1:SetTargetRange(LOCATION_MZONE,0)
-			e1:SetTarget(aux.TargetBoolFunction(Card.IsSetCard,0x52c6))
-			e1:SetValue(500)
-			e1:SetReset(RESET_PHASE+PHASE_END)
-			Duel.RegisterEffect(e1,tp)
+			s.atkop(e,tp)
 			Duel.RegisterFlagEffect(tp,id+2*o,RESET_PHASE+PHASE_END,0,1)
 		end
-	else local dice=Duel.TossDice(tp,1)
-		local ann=e:GetLabel()
-		local dif=math.abs(dice-ann)
-		if dif==0 then 
-			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-			local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.thfilter),tp,LOCATION_DECK+LOCATION_GRAVE,0,1,1,nil)
-			if g:GetCount()>0 then
-				Duel.SendtoHand(g,nil,REASON_EFFECT)
-				Duel.ConfirmCards(1-tp,g)
-			end
-		elseif dif==1 then
-			if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
-			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-			local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.spfilter),tp,LOCATION_GRAVE+LOCATION_HAND,0,1,1,nil,e,tp)
-			if g:GetCount()>0 then
-				Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)
-			end
-		elseif dif>=2 then
-			local e1=Effect.CreateEffect(e:GetHandler())
-			e1:SetType(EFFECT_TYPE_FIELD)
-			e1:SetCode(EFFECT_UPDATE_ATTACK)
-			e1:SetTargetRange(LOCATION_MZONE,0)
-			e1:SetTarget(aux.TargetBoolFunction(Card.IsSetCard,0x52c6))
-			e1:SetValue(500)
-			e1:SetReset(RESET_PHASE+PHASE_END)
-			Duel.RegisterEffect(e1,tp)
-		end
+		return
+	end
+	local packed=e:GetLabel()
+	local n=packed%7
+	if n<1 then return end
+	local dice=Duel.TossDice(tp,1)
+	local dif=99
+	local i
+	for i=1,n do
+		local v=math.floor(packed/7^i)%7
+		local d=math.abs(dice-v)
+		if d<dif then dif=d end
+	end
+	if dif==0 then
+		s.thop(e,tp)
+	elseif dif==1 then
+		s.spop(e,tp)
+	else
+		s.atkop(e,tp)
 	end
 end

@@ -20,6 +20,7 @@ function s.initial_effect(c)
 	e2:SetCode(EVENT_SPSUMMON_SUCCESS) 
 	c:RegisterEffect(e2)
 	local e3=e1:Clone()
+	e3:SetDescription(aux.Stringid(id,1))
 	e3:SetCode(EVENT_CHAINING)
 	c:RegisterEffect(e3)
 	-- ==================== ①效果：本家战斗的伤害步骤结束时 ==================== 

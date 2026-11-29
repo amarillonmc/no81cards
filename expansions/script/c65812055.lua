@@ -7,6 +7,7 @@ function s.initial_effect(c)
 	e1:SetCategory(CATEGORY_SEARCH+CATEGORY_TOHAND+CATEGORY_GRAVE_ACTION)
 	e1:SetType(EFFECT_TYPE_QUICK_O)
 	e1:SetCode(EVENT_FREE_CHAIN)
+	e1:SetDescription(aux.Stringid(id,4))
 	e1:SetRange(LOCATION_HAND)
 	e1:SetCountLimit(1,id)
 	e1:SetCost(s.cost)
@@ -89,14 +90,12 @@ end
 
 
 function s.checkop6(e,tp,eg,ep,ev,re,r,rp)
-	for p=0,1 do
-		local tc=eg:GetFirst()
-		while tc do
-			if s.locfilter(tc,p) then
-				tc:RegisterFlagEffect(65812040,RESET_EVENT+RESETS_STANDARD-RESET_TURN_SET+RESET_PHASE+PHASE_END,EFFECT_FLAG_SET_AVAILABLE+EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(65812040,1))
-			end
-			tc=eg:GetNext()
+	local tc=eg:GetFirst()
+	while tc do
+		if s.locfilter(tc) then
+			tc:RegisterFlagEffect(65812040,RESET_EVENT+RESETS_STANDARD-RESET_TURN_SET+RESET_PHASE+PHASE_END,EFFECT_FLAG_SET_AVAILABLE+EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(65812040,1))
 		end
+		tc=eg:GetNext()
 	end
 end
 function s.locfilter(c)
@@ -133,14 +132,12 @@ end
 
 
 function s.checkop7(e,tp,eg,ep,ev,re,r,rp)
-	for p=0,1 do
-		local tc=eg:GetFirst()
-		while tc do
-			if s.locfilter1(tc,p) then
-				tc:RegisterFlagEffect(65812010,RESET_EVENT+RESETS_STANDARD-RESET_TURN_SET+RESET_CHAIN,EFFECT_FLAG_SET_AVAILABLE+EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(65812010,3))
-			end
-			tc=eg:GetNext()
+	local tc=eg:GetFirst()
+	while tc do
+		if s.locfilter1(tc) then
+			tc:RegisterFlagEffect(65812010,RESET_EVENT+RESETS_STANDARD-RESET_TURN_SET+RESET_CHAIN,EFFECT_FLAG_SET_AVAILABLE+EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(65812010,3))
 		end
+		tc=eg:GetNext()
 	end
 end
 function s.locfilter1(c)

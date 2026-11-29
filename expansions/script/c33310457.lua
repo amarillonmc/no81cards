@@ -151,6 +151,7 @@ end
 
 function s.btop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
+	Duel.Damage(1-tp,300,REASON_EFFECT)
 	local tc=c:GetBattleTarget()
 	if not tc or not tc:IsRelateToBattle() then
 		return
@@ -159,8 +160,7 @@ function s.btop(e,tp,eg,ep,ev,re,r,rp)
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
 	e1:SetCode(EFFECT_UPDATE_DEFENSE)
-	e1:SetValue(-500)
+	e1:SetValue(-1000)
 	e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 	tc:RegisterEffect(e1)
-	Duel.Damage(1-tp,500,REASON_EFFECT)
 end

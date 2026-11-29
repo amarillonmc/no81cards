@@ -25,6 +25,7 @@ function s.initial_effect(c)
 	e2:SetCategory(CATEGORY_SEARCH+CATEGORY_TOHAND)
 	e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
 	e2:SetCode(EVENT_SPSUMMON_SUCCESS)
+	e2:SetDescription(aux.Stringid(id,2))
 	e2:SetProperty(EFFECT_FLAG_DELAY)
 	e2:SetCountLimit(1,id+2)
 	e2:SetTarget(s.thtg2)
@@ -41,14 +42,12 @@ function s.initial_effect(c)
 end
 
 function s.checkop6(e,tp,eg,ep,ev,re,r,rp)
-	for p=0,1 do
-		local tc=eg:GetFirst()
-		while tc do
-			if s.locfilter(tc,p) then
-				tc:RegisterFlagEffect(65812040,RESET_EVENT+RESETS_STANDARD-RESET_TURN_SET+RESET_PHASE+PHASE_END,EFFECT_FLAG_SET_AVAILABLE+EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(65812040,1))
-			end
-			tc=eg:GetNext()
+	local tc=eg:GetFirst()
+	while tc do
+		if s.locfilter(tc) then
+			tc:RegisterFlagEffect(65812040,RESET_EVENT+RESETS_STANDARD-RESET_TURN_SET+RESET_PHASE+PHASE_END,EFFECT_FLAG_SET_AVAILABLE+EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(65812040,1))
 		end
+		tc=eg:GetNext()
 	end
 end
 function s.locfilter(c)

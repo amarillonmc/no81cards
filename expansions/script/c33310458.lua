@@ -107,7 +107,7 @@ function s.selfop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)==0 then return end
 	if not Duel.IsExistingMatchingCard(s.hufilter,tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,nil) then return end
 	--if rc and rc:IsRelateToEffect(re) and rc:IsLocation(LOCATION_MZONE) and Duel.SelectYesNo(tp,aux.Stringid(id,3)) then
-	--	Duel.Destroy(rc,REASON_EFFECT)
+	--  Duel.Destroy(rc,REASON_EFFECT)
 	--end
 	if Duel.IsExistingMatchingCard(Card.IsFaceup,tp,0,LOCATION_MZONE,1,nil)
 		and Duel.SelectYesNo(tp,aux.Stringid(id,3)) then
@@ -152,7 +152,7 @@ end
 
 function s.btop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
+	--if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
 	e1:SetCode(EFFECT_UPDATE_ATTACK)

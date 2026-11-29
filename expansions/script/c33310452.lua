@@ -1,9 +1,10 @@
+-- 织巢缘起 (33310452)
 local s,id=GetID()
 local CARD_RYOSHU=33310451
 s.VHisc_WEAVENEST=true
 
 function s.initial_effect(c)
-	--①：将「斩烬织巢之刃 良秀」加入手卡，那之后可以丢弃手卡检索其他「织巢」怪兽
+	--①：从卡组·墓地把1只「斩烬织巢之刃 良秀」加入手卡。那之后，可以丢弃1张手卡，从卡组把那个卡名以外的1只「织巢」怪兽加入手卡
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetCategory(CATEGORY_SEARCH+CATEGORY_TOHAND)
@@ -14,24 +15,17 @@ function s.initial_effect(c)
 	e1:SetOperation(s.thop)
 	c:RegisterEffect(e1)
 
-	--②：「织巢」怪兽被送去墓地的场合
+	--②：把墓地的这张卡除外才能发动。自己手卡·墓地1只「织巢」怪兽特殊召唤。那之后，可以让那只怪兽和场上1张卡破坏
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,1))
-	e2:SetCategory(CATEGORY_TOHAND+CATEGORY_TODECK)
-	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
-	e2:SetProperty(EFFECT_FLAG_DELAY)
-	e2:SetCode(EVENT_TO_GRAVE)
+	e2:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_DESTROY)
+	e2:SetType(EFFECT_TYPE_IGNITION)
 	e2:SetRange(LOCATION_GRAVE)
 	e2:SetCountLimit(1,id)
-	e2:SetCondition(s.rtcon)
-	e2:SetTarget(s.rttg)
-	e2:SetOperation(s.rtop)
+	e2:SetCost(aux.bfgcost)
+	e2:SetTarget(s.sstg)
+	e2:SetOperation(s.ssop)
 	c:RegisterEffect(e2)
-
-	--②：「织巢」怪兽被除外的场合
-	local e3=e2:Clone()
-	e3:SetCode(EVENT_REMOVE)
-	c:RegisterEffect(e3)
 end
 
 --①：检索「斩烬织巢之刃 良秀」
@@ -50,12 +44,12 @@ end
 
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.ryoshufilter,tp,LOCATION_DECK,0,1,nil) end
-	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
+	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK+LOCATION_GRAVE)
 end
 
 function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-	local g=Duel.SelectMatchingCard(tp,s.ryoshufilter,tp,LOCATION_DECK,0,1,1,nil)
+	local g=Duel.SelectMatchingCard(tp,s.ryoshufilter,tp,LOCATION_DECK+LOCATION_GRAVE,0,1,1,nil)
 	if #g==0 or Duel.SendtoHand(g,nil,REASON_EFFECT)==0 then return end
 	Duel.ConfirmCards(1-tp,g)
 
@@ -75,41 +69,41 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 
---②：本次事件中被送墓或表侧除外的「织巢」怪兽
-function s.rtfilter(c)
-	return c:IsType(TYPE_MONSTER) and c.VHisc_WEAVENEST 
-		and (not c:IsLocation(LOCATION_REMOVED) or c:IsFaceup())
+--②：可以从自己手卡·墓地特殊召唤的「织巢」怪兽
+function s.ssfilter(c,e,tp)
+	return c:IsType(TYPE_MONSTER) and c.VHisc_WEAVENEST
+		and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 
-function s.rtcon(e,tp,eg,ep,ev,re,r,rp)
-	return eg:IsExists(s.rtfilter,1,nil)
+--②：可以作为「场上1张卡」被破坏的卡（与被特殊召唤的怪兽不同）
+function s.desfilter(c,tc)
+	return c~=tc --and c:IsDestructable()
 end
 
-function s.rttg(e,tp,eg,ep,ev,re,r,rp,chk)
-	local c=e:GetHandler()
-	if chk==0 then return c:IsAbleToHand() end
-
-	local g=eg:Filter(s.rtfilter,nil)
-	g:KeepAlive()
-	e:SetLabelObject(g)
-
-	Duel.SetOperationInfo(0,CATEGORY_TOHAND,c,1,tp,LOCATION_GRAVE)
-	Duel.SetOperationInfo(0,CATEGORY_TODECK,g,#g,0,0)
-end
-
-function s.tdfilter(c,e)
-	return c:IsRelateToEffect(e) and c:IsLocation(LOCATION_GRAVE+LOCATION_REMOVED) and c:IsAbleToDeck()
-end
-
-function s.rtop(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	local g=e:GetLabelObject()
-
-	if c:IsRelateToEffect(e) and Duel.SendtoHand(c,nil,REASON_EFFECT)>0 then
-		local dg=g:Filter(s.tdfilter,nil,e)
-		if #dg>0 then
-			Duel.SendtoDeck(dg,nil,SEQ_DECKBOTTOM,REASON_EFFECT)
-		end
+function s.sstg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then
+		return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+			and Duel.IsExistingMatchingCard(s.ssfilter,tp,LOCATION_HAND+LOCATION_GRAVE,0,1,nil,e,tp)
 	end
-	g:DeleteGroup()
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND+LOCATION_GRAVE)
+end
+
+function s.ssop(e,tp,eg,ep,ev,re,r,rp)
+	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local g=Duel.SelectMatchingCard(tp,s.ssfilter,tp,LOCATION_HAND+LOCATION_GRAVE,0,1,1,nil,e,tp)
+	if #g==0 then return end
+	local tc=g:GetFirst()
+	if Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP)==0 then return end
+
+	--那之后，可以选那只怪兽和场上1张卡破坏
+	if not tc:IsLocation(LOCATION_MZONE) then return end
+	if not Duel.IsExistingMatchingCard(s.desfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil,tc) then return end
+	if not Duel.SelectYesNo(tp,aux.Stringid(id,3)) then return end
+
+	Duel.BreakEffect()
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
+	local dg=Duel.SelectMatchingCard(tp,s.desfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,1,nil,tc)
+	dg:AddCard(tc)
+	Duel.Destroy(dg,REASON_EFFECT)
 end

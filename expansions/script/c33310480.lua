@@ -3,6 +3,7 @@ local s,id=GetID()
 
 local CARD_COMMAND_TARGET=33310489
 local COUNTER_HERMES=0x2560
+local CARD_SHIZHI=33310463
 s.VHisc_SHIZHI=true
 
 ------------------------全局随机数变量设置---------------------
@@ -226,7 +227,7 @@ function s.randop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local ec=e:GetLabelObject()
 	local bc=ec and ec:GetBattleTarget()
-	local op=randomef_roll(1,9)
+	local op=aux.SelectFromOptions(tp,{true,aux.Stringid(id,1)},{true,aux.Stringid(id,2)},{true,aux.Stringid(id,3)},{true,aux.Stringid(id,4)},{true,aux.Stringid(id,5)},{true,aux.Stringid(id,6)},{true,aux.Stringid(id,7)},{true,aux.Stringid(id,8)},{true,aux.Stringid(id,9)}) --randomef_roll(1,9)
 	Duel.Hint(HINT_OPSELECTED,tp,aux.Stringid(id,op))
 	Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(id,op))
 	if op==1 then
@@ -240,15 +241,44 @@ function s.randop(e,tp,eg,ep,ev,re,r,rp)
 		s.updatedef(bc,-1000,c)
 	elseif op==5 then
 		Duel.Damage(1-tp,800,REASON_EFFECT)
+	--elseif op==6 then
+	--	s.updateatk(ec,150,c)
+	--	s.registergylock(c,tp)
+	--elseif op==7 then
+	--	s.updateatk(ec,150,c)
+	--	s.registerbanishlock(c,tp)
+	--elseif op==8 then
+	--	s.updateatk(ec,150,c)
+	--	s.registersearchlock(c,tp)
+	--以下为第6、7、8项的新效果实现（旧实现完整保留于上方注释中）
 	elseif op==6 then
-		s.updateatk(ec,150,c)
-		s.registergylock(c,tp)
+		--那只对方怪兽的效果无效化。
+		if bc and bc:IsRelateToBattle() then
+			local e1=Effect.CreateEffect(c)
+			e1:SetType(EFFECT_TYPE_SINGLE)
+			e1:SetCode(EFFECT_DISABLE)
+			e1:SetReset(RESET_EVENT+RESETS_STANDARD)
+			bc:RegisterEffect(e1)
+		end
 	elseif op==7 then
-		s.updateatk(ec,150,c)
-		s.registerbanishlock(c,tp)
+		--对方直到伤害步骤结束时不能把效果发动。
+		local e1=Effect.CreateEffect(c)
+		e1:SetType(EFFECT_TYPE_FIELD)
+		e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+		e1:SetCode(EFFECT_CANNOT_ACTIVATE)
+		e1:SetTargetRange(0,1)
+		e1:SetValue(1)
+		e1:SetReset(RESET_PHASE+PHASE_DAMAGE)
+		Duel.RegisterEffect(e1,tp)
 	elseif op==8 then
-		s.updateatk(ec,150,c)
-		s.registersearchlock(c,tp)
+		--给与对方为攻击力超过那个守备力的数值的战斗伤害。
+		if ec and ec:IsRelateToBattle() then
+			local e1=Effect.CreateEffect(c)
+			e1:SetType(EFFECT_TYPE_SINGLE)
+			e1:SetCode(EFFECT_PIERCE)
+			e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_DAMAGE)
+			ec:RegisterEffect(e1)
+		end
 	elseif op==9 then
 		s.registerdouble(c,tp)
 	end
@@ -277,9 +307,9 @@ end
 
 function s.multiop(e,tp,eg,ep,ev,re,r,rp)
 	local ec=e:GetLabelObject()
-	if not ec or not ec:IsFaceup() or not ec:IsRelateToEffect(e) or not ec:IsCode(CARD_SHIZHI) then return end
+	if not ec or not ec:IsFaceup()  or not ec:IsCode(CARD_SHIZHI) then return end
 	local e1=Effect.CreateEffect(e:GetHandler())
-	e1:SetDescription(aux.Stringid(id,3))
+	e1:SetDescription(aux.Stringid(id,10))
 	e1:SetType(EFFECT_TYPE_SINGLE)
 	e1:SetProperty(EFFECT_FLAG_CLIENT_HINT)
 	e1:SetCode(EFFECT_EXTRA_ATTACK)

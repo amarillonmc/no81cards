@@ -81,14 +81,14 @@ function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 		local e2=Effect.CreateEffect(e:GetHandler())
 		e2:SetType(EFFECT_TYPE_SINGLE)
 		e2:SetCode(EFFECT_UPDATE_ATTACK)
-		e2:SetValue(200)
+		e2:SetValue(400)
 		e2:SetReset(RESET_EVENT+RESETS_STANDARD)
 		ec:RegisterEffect(e2)
 	end
 end
 function s.damcon(e,tp,eg,ep,ev,re,r,rp)
 	local ec=e:GetHandler():GetEquipTarget()
-	return ec and ec:IsCode(33310464) and re:GetHandler()==ec
+	return ec and ec:IsCode(33310464) and ec:GetAttack()>=2700 and re:GetHandler()==ec
 end
 function s.damtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local ec=e:GetHandler():GetEquipTarget()

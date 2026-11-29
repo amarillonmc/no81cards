@@ -10,6 +10,7 @@ function s.initial_effect(c)
 	e1:SetCategory(CATEGORY_TOGRAVE+CATEGORY_DECKDES)
 	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
 	e1:SetCode(EVENT_SPSUMMON_SUCCESS)
+	e1:SetDescription(aux.Stringid(id,2))
 	e1:SetProperty(EFFECT_FLAG_DELAY)
 	e1:SetTarget(s.settg)
 	e1:SetOperation(s.setop)
@@ -33,14 +34,12 @@ end
 
 
 function s.checkop6(e,tp,eg,ep,ev,re,r,rp)
-	for p=0,1 do
-		local tc=eg:GetFirst()
-		while tc do
-			if s.locfilter(tc,p) then
-				tc:RegisterFlagEffect(65812040,RESET_EVENT+RESETS_STANDARD-RESET_TURN_SET+RESET_PHASE+PHASE_END,EFFECT_FLAG_SET_AVAILABLE+EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(65812040,1))
-			end
-			tc=eg:GetNext()
+	local tc=eg:GetFirst()
+	while tc do
+		if s.locfilter(tc) then
+			tc:RegisterFlagEffect(65812040,RESET_EVENT+RESETS_STANDARD-RESET_TURN_SET+RESET_PHASE+PHASE_END,EFFECT_FLAG_SET_AVAILABLE+EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(65812040,1))
 		end
+		tc=eg:GetNext()
 	end
 end
 function s.locfilter(c)
@@ -62,6 +61,7 @@ function s.settg(e, tp, eg, ep, ev, re, r, rp, chk)
         return Duel.IsExistingMatchingCard(aux.NecroValleyFilter(s.tffilter), tp,
             LOCATION_HAND + LOCATION_DECK + LOCATION_GRAVE + LOCATION_REMOVED, 0, 1, nil, tp)
     end
+    Duel.SetOperationInfo(0, CATEGORY_TOFIELD, nil, 1, tp, LOCATION_HAND + LOCATION_DECK + LOCATION_GRAVE + LOCATION_REMOVED)
 end
 function s.movefilter(c)
 	return c:GetFlagEffect(65812040)>0

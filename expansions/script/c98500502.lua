@@ -11,7 +11,7 @@ function c98500502.initial_effect(c)
 	e1:SetCode(EFFECT_SPSUMMON_CONDITION)
 	e1:SetValue(aux.AssaultModeLimit)
 	c:RegisterEffect(e1)
-	--salvage
+	--search
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(98500502,0))
 	e2:SetCategory(CATEGORY_SEARCH+CATEGORY_TOHAND)
@@ -51,17 +51,17 @@ function c98500502.initial_effect(c)
 end
 c98500502.assault_name=67098114
 function c98500502.thfilter(c)
-	return c:IsSetCard(0x42) and c:IsAbleToHand()
+	return c:IsSetCard(0x42) and c:IsType(TYPE_SPELL+TYPE_TRAP) and c:IsAbleToHand()
 end
 function c98500502.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(c98500502.thfilter,tp,LOCATION_GRAVE+LOCATION_REMOVED,0,1,nil) and not e:GetHandler():IsPublic() end
-	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_GRAVE+LOCATION_REMOVED)
+	if chk==0 then return Duel.IsExistingMatchingCard(c98500502.thfilter,tp,LOCATION_DECK,0,1,nil) and not e:GetHandler():IsPublic() end
+	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
 end
 function c98500502.thop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if Duel.ConfirmCards(1-tp,c)~=0 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-		local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c98500502.thfilter),tp,LOCATION_GRAVE+LOCATION_REMOVED,0,1,1,nil)
+		local g=Duel.SelectMatchingCard(tp,c98500502.thfilter,tp,LOCATION_DECK,0,1,1,nil)
 		if g:GetCount()>0 then
 			Duel.SendtoHand(g,nil,REASON_EFFECT)
 			Duel.ConfirmCards(1-tp,g)
@@ -78,6 +78,7 @@ function c98500502.imtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local bpchk=0
 	if Duel.GetCurrentPhase()>=PHASE_BATTLE_START and Duel.GetCurrentPhase()<PHASE_BATTLE then bpchk=1 end
 	e:SetLabel(bpchk)
+	Duel.SetChainLimit(c98500502.chlimit)
 end
 function c98500502.imop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(c98500502.imfilter,tp,LOCATION_MZONE,0,nil)
@@ -104,6 +105,9 @@ function c98500502.imop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.HintSelection(g2)
 		Duel.Destroy(g2,REASON_EFFECT)
 	end
+end
+function c98500502.chlimit(e,ep,tp)
+	return tp==ep
 end
 function c98500502.efilter(e,te)
 	return not te:GetHandler():IsSetCard(0x4b)

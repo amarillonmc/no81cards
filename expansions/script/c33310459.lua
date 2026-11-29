@@ -61,11 +61,16 @@ end
 
 --①
 function s.handspcon(e,tp,eg,ep,ev,re,r,rp)
-	return Duel.IsBattlePhase()
+	return Duel.GetCurrentPhase()>=PHASE_BATTLE_START and Duel.GetCurrentPhase()<=PHASE_BATTLE
+		and aux.dscon(e,tp,eg,ep,ev,re,r,rp)
 end
-
+function s.randomfilter(c)
+	return c:IsType(TYPE_MONSTER) and c:IsFaceup()
+end
 function s.handsptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
+	local g=Duel.GetMatchingGroup(s.randomfilter,tp,0,LOCATION_MZONE,nil)
+	if #g==0 then return end
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and c:IsCanBeSpecialSummoned(e,0,tp,false,false) and Duel.GetFieldGroupCount(tp,0,LOCATION_MZONE)>0 end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,c,1,tp,LOCATION_HAND)
 end
@@ -75,7 +80,7 @@ function s.handspop(e,tp,eg,ep,ev,re,r,rp)
 	if not c:IsRelateToEffect(e) or Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)==0 then return end
 	local g=Duel.GetFieldGroup(tp,0,LOCATION_MZONE)
 	if #g==0 then return end
-	local sg=g:RandomSelect(tp,1)
+	local sg=Duel.SelectMatchingCard(tp,Card.IsFaceup,tp,0,LOCATION_MZONE,1,1,nil) --g:RandomSelect(tp,1)
 	local tc=sg:GetFirst()
 	Duel.HintSelection(sg)
 	local e1=Effect.CreateEffect(c)
@@ -115,7 +120,9 @@ function s.decksptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(s.deckspfilter,tp,LOCATION_DECK,0,1,nil,e,tp) end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)
 end
-
+function s.xyzfilter(c,mg)
+	return c:IsXyzSummonable(mg)
+end
 function s.deckspop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end

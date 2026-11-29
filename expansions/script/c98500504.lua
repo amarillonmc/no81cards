@@ -85,9 +85,7 @@ function c98500504.spop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 	local tc=Duel.SelectMatchingCard(tp,c98500504.filter2,tp,LOCATION_HAND+LOCATION_DECK,0,1,1,nil,e,tp,code):GetFirst()
 	if tc and Duel.SpecialSummon(tc,SUMMON_VALUE_ASSAULT_MODE,tp,tp,false,true,POS_FACEUP)>0 then
-		tc:CompleteProcedure()
-	   
-	  
+		tc:CompleteProcedure()   	  
 	end
 end
 function c98500504.sumfilter(c)
@@ -100,24 +98,26 @@ function c98500504.sumfilter3(c)
 	return c:IsSetCard(0x4b) and c:IsFaceup()
 end
 function c98500504.sumtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(c98500504.sumfilter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,nil) or (Duel.IsExistingMatchingCard(c98500504.sumfilter2,tp,LOCATION_GRAVE,0,1,nil,e,tp) and Duel.IsExistingMatchingCard(c98500504.sumfilter3,tp,LOCATION_MZONE,0,1,nil) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0) end
-	local b1=Duel.IsExistingMatchingCard(c98500504.sumfilter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,nil) 
-	local b2=Duel.IsExistingMatchingCard(c98500504.sumfilter2,tp,LOCATION_GRAVE,0,1,nil,e,tp) and Duel.IsExistingMatchingCard(c98500504.sumfilter3,tp,LOCATION_MZONE,0,1,nil) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 
+	local b1=Duel.IsExistingMatchingCard(c98500504.sumfilter,tp,LOCATION_HAND,0,1,nil)
+	local b2=Duel.IsExistingMatchingCard(c98500504.sumfilter2,tp,LOCATION_DECK,0,1,nil,e,tp)
+		and Duel.IsExistingMatchingCard(c98500504.sumfilter3,tp,LOCATION_MZONE,0,1,nil)
+		and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+	if chk==0 then return b1 or b2 end
 	local op=aux.SelectFromOptions(tp,
 		{b1,aux.Stringid(98500504,4)},
 		{b2,aux.Stringid(98500504,5)})
 	e:SetLabel(op)
 	if op==1 then
-	   Duel.SetOperationInfo(0,CATEGORY_SUMMON,nil,1,0,0)
+		Duel.SetOperationInfo(0,CATEGORY_SUMMON,nil,1,0,0)
 	else
-	   Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,1,0,0)
+		Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)
 	end
 end
 function c98500504.sumop(e,tp,eg,ep,ev,re,r,rp)
 	local op=e:GetLabel()
 	if op==1 then
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SUMMON)
-	local g=Duel.SelectMatchingCard(tp,c98500504.sumfilter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,1,nil)
+	local g=Duel.SelectMatchingCard(tp,c98500504.sumfilter,tp,LOCATION_HAND,0,1,1,nil)
 	local tc=g:GetFirst()
 	if tc then
 		Duel.Summon(tp,tc,true,nil)
@@ -125,7 +125,7 @@ function c98500504.sumop(e,tp,eg,ep,ev,re,r,rp)
 	elseif op==2 then 
 	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c98500504.sumfilter2),tp,LOCATION_GRAVE,0,1,1,nil,e,tp)
+	local g=Duel.SelectMatchingCard(tp,c98500504.sumfilter2,tp,LOCATION_DECK,0,1,1,nil,e,tp)
 	if g:GetCount()>0 then
 		Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)
 	end

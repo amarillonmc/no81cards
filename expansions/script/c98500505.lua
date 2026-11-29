@@ -1,4 +1,4 @@
---极星宝 卢恩符文
+--加拉尔号角
 function c98500505.initial_effect(c)
 	--Activate
 	local e1=Effect.CreateEffect(c)
@@ -85,10 +85,9 @@ function c98500505.filter2(c,e,tp,tcode)
 	return c:IsSetCard(0x104f) and c.assault_name==tcode and c:IsCanBeSpecialSummoned(e,SUMMON_VALUE_ASSAULT_MODE,tp,false,true)
 end
 function c98500505.sptg2(e,tp,eg,ep,ev,re,r,rp,chk)
-	e:GetHandler():RegisterFlagEffect(0,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(98500505,3))
 	if chk==0 then
 		if e:GetLabel()~=1 then return false end
-		e:SetLabel(0)
+		   e:SetLabel(0)
 		return Duel.CheckReleaseGroup(tp,c98500505.filter1,1,nil,e,tp)
 	end
 	local rg=Duel.SelectReleaseGroup(tp,c98500505.filter1,1,1,nil,e,tp)

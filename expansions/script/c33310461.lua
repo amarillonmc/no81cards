@@ -1,58 +1,49 @@
 --织巢之眼 命指护父
+--c33310461
 local s,id=GetID()
 
 s.VHisc_WEAVENEST=true
 s.VHisc_MINGZHI=true
 local CARD_RYOSHU=33310451
-local COUNTER_AMMO=0x2559
+local CARD_OYA=33310465
+local COUNTER_EYE=0xa559	--预知眼指示物
+local EYE_LIMIT=30
 
 function s.initial_effect(c)
 	--连接召唤手续
 	c:EnableReviveLimit()
 	aux.AddLinkProcedure(c,nil,2,99,s.lcheck)
-	--弹药指示物
-	c:EnableCounterPermit(COUNTER_AMMO)
-	c:SetCounterLimit(COUNTER_AMMO,10)
-	--①：连接召唤成功时放置弹药指示物
+	--预知眼指示物
+	c:EnableCounterPermit(COUNTER_EYE)
+	c:SetCounterLimit(COUNTER_EYE,EYE_LIMIT)
+	--①：这张卡特殊召唤成功的场合，在这张卡上放置30个预知眼指示物
+	--（不入连锁，不进行“发动”，特殊召唤成功时立即处理）
 	local e1=Effect.CreateEffect(c)
-	e1:SetDescription(aux.Stringid(id,0))
-	e1:SetCategory(CATEGORY_COUNTER)
-	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-	e1:SetProperty(EFFECT_FLAG_DELAY)
+	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
 	e1:SetCode(EVENT_SPSUMMON_SUCCESS)
-	e1:SetCondition(s.linkcon)
-	e1:SetTarget(s.cttg)
 	e1:SetOperation(s.ctop)
 	c:RegisterEffect(e1)
-	--①：战斗破坏怪兽时放置弹药指示物
-	local e2=e1:Clone()
-	e2:SetProperty(0)
-	e2:SetCode(EVENT_BATTLE_DESTROYING)
-	e2:SetCondition(s.btdescon)
+	--②：「织巢」或「命指」卡进行战斗的攻击宣言时
+	local e2=Effect.CreateEffect(c)
+	e2:SetDescription(aux.Stringid(id,1))
+	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
+	e2:SetProperty(EFFECT_FLAG_DELAY)
+	e2:SetCode(EVENT_ATTACK_ANNOUNCE)
+	e2:SetRange(LOCATION_MZONE)
+	e2:SetCountLimit(1,EFFECT_COUNT_CODE_CHAIN)
+	e2:SetCondition(s.atkcon)
+	e2:SetCost(s.eyecost)
+	e2:SetOperation(s.atkop)
 	c:RegisterEffect(e2)
-	--②：取除5个弹药指示物将场上1张卡送墓
-	local e3=Effect.CreateEffect(c)
-	e3:SetDescription(aux.Stringid(id,1))
-	e3:SetCategory(CATEGORY_TOGRAVE)
-	e3:SetType(EFFECT_TYPE_IGNITION)
-	e3:SetProperty(EFFECT_FLAG_CARD_TARGET)
-	e3:SetRange(LOCATION_MZONE)
-	e3:SetCountLimit(1)
-	e3:SetCost(s.tgcost)
-	e3:SetTarget(s.tgtg)
-	e3:SetOperation(s.tgop)
+	--②：「织巢」或「命指」卡成为效果的对象时
+	local e3=e2:Clone()
+	e3:SetProperty(EFFECT_FLAG_DAMAGE_STEP)
+	e3:SetCode(EVENT_BECOME_TARGET)
+	e3:SetType(EFFECT_TYPE_QUICK_O)
+	e3:SetCondition(s.betcon)
+	e3:SetOperation(s.betop)
 	c:RegisterEffect(e3)
-	--③：取除任意数量弹药指示物上升攻击力并追加攻击
-	local e4=Effect.CreateEffect(c)
-	e4:SetDescription(aux.Stringid(id,2))
-	e4:SetCategory(CATEGORY_ATKCHANGE)
-	e4:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-	e4:SetCode(EVENT_PRE_DAMAGE_CALCULATE)
-	e4:SetCondition(s.atkcon)
-	e4:SetCost(s.atkcost)
-	e4:SetOperation(s.atkop)
-	c:RegisterEffect(e4)
-	--④：给予「斩烬织巢之刃 良秀」守备力上升效果
+	--③：给予「斩烬织巢之刃 良秀」守备力上升效果
 	local ge1=Effect.CreateEffect(c)
 	ge1:SetDescription(aux.Stringid(id,3))
 	ge1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
@@ -67,7 +58,7 @@ function s.initial_effect(c)
 	e5:SetTarget(s.granttg)
 	e5:SetLabelObject(ge1)
 	c:RegisterEffect(e5)
-	--④：给予「斩烬织巢之刃 良秀」双倍贯穿伤害效果
+	--③：给予「斩烬织巢之刃 良秀」双倍贯穿伤害效果
 	local ge2=Effect.CreateEffect(c)
 	ge2:SetDescription(aux.Stringid(id,3))
 	ge2:SetType(EFFECT_TYPE_SINGLE)
@@ -87,104 +78,113 @@ function s.lcheck(g,lc,sumtype,tp)
 	return g:IsExists(s.matfilter,1,nil)
 end
 
---①
-function s.linkcon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():IsSummonType(SUMMON_TYPE_LINK)
+--「织巢」或「命指」卡
+function s.protfilter(c)
+	return c:IsFaceup() and (c.VHisc_WEAVENEST or c.VHisc_MINGZHI)
 end
 
-function s.btdescon(e,tp,eg,ep,ev,re,r,rp)
-	local tc=e:GetHandler():GetBattleTarget()
-	return tc and tc:IsStatus(STATUS_BATTLE_DESTROYED)
-end
-
-function s.cttg(e,tp,eg,ep,ev,re,r,rp,chk)
-	local c=e:GetHandler()
-	local ct=10-c:GetCounter(COUNTER_AMMO)
-	if chk==0 then return ct>0 and c:IsCanAddCounter(COUNTER_AMMO,ct) end
-	Duel.SetOperationInfo(0,CATEGORY_COUNTER,c,ct,0,COUNTER_AMMO)
-end
-
+--①：放置预知眼指示物（不入连锁）
 function s.ctop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
-	local ct=10-c:GetCounter(COUNTER_AMMO)
-	if ct>0 then
-		c:AddCounter(COUNTER_AMMO,ct)
+	if not c:IsFaceup() then return end
+	local ct=c:GetCounter(COUNTER_EYE)
+	if ct>=EYE_LIMIT then return end
+	local num=EYE_LIMIT-ct
+	if c:IsCanAddCounter(COUNTER_EYE,num) then
+		c:AddCounter(COUNTER_EYE,num)
 	end
 end
 
---②
-function s.tgcost(e,tp,eg,ep,ev,re,r,rp,chk)
+--②：取除这张卡上放置的10个预知眼指示物
+function s.eyecost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
-	if chk==0 then return c:IsCanRemoveCounter(tp,COUNTER_AMMO,5,REASON_COST) end
-	c:RemoveCounter(tp,COUNTER_AMMO,5,REASON_COST)
+	if chk==0 then return c:IsCanRemoveCounter(tp,COUNTER_EYE,10,REASON_COST) end
+	c:RemoveCounter(tp,COUNTER_EYE,10,REASON_COST)
 end
 
-function s.tgfilter(c)
-	return c:IsAbleToGrave()
-end
-
-function s.tgtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chkc:IsOnField() and s.tgfilter(chkc) end
-	if chk==0 then return Duel.IsExistingTarget(s.tgfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil) end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
-	local g=Duel.SelectTarget(tp,s.tgfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,1,nil)
-	Duel.SetOperationInfo(0,CATEGORY_TOGRAVE,g,1,0,0)
-end
-
-function s.tgop(e,tp,eg,ep,ev,re,r,rp)
-	local tc=Duel.GetFirstTarget()
-	if tc and tc:IsRelateToEffect(e) then
-		Duel.SendtoGrave(tc,REASON_EFFECT)
-	end
-end
-
---③
+--②：攻击宣言时
 function s.atkcon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():GetBattleTarget()~=nil
-end
-
-function s.atkcost(e,tp,eg,ep,ev,re,r,rp,chk)
-	local c=e:GetHandler()
-	local ct=c:GetCounter(COUNTER_AMMO)
-	local t={}
-	for i=1,ct do
-		if c:IsCanRemoveCounter(tp,COUNTER_AMMO,i,REASON_COST) then
-			t[#t+1]=i
-		end
-	end
-	if chk==0 then return #t>0 end
-	local num=Duel.AnnounceNumber(tp,table.unpack(t))
-	e:SetLabel(num)
-	c:RemoveCounter(tp,COUNTER_AMMO,num,REASON_COST)
+	local tc=Duel.GetAttacker()
+	local ac=Duel.GetAttackTarget()
+	return tc~=nil and ac~=nil and(s.protfilter(tc) or s.protfilter(ac))
 end
 
 function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
-	local num=e:GetLabel()
-	local e1=Effect.CreateEffect(c)
-	e1:SetType(EFFECT_TYPE_SINGLE)
-	e1:SetCode(EFFECT_UPDATE_ATTACK)
-	e1:SetValue(num*200)
-	e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_DAMAGE)
-	c:RegisterEffect(e1)
-	local e2=Effect.CreateEffect(c)
-	e2:SetType(EFFECT_TYPE_SINGLE)
-	e2:SetCode(EFFECT_EXTRA_ATTACK)
-	e2:SetValue(1)
-	e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_BATTLE)
-	c:RegisterEffect(e2)
-	if num>4 and Duel.SelectYesNo(tp,aux.Stringid(id,3)) then
-		Duel.BreakEffect()
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
-		local sg=g:Select(tp,1,1,nil)
-		Duel.HintSelection(sg)
-		Duel.SendtoGrave(sg,REASON_EFFECT)
+	aux.SelectFromOptions(tp,{true,aux.Stringid(id,3)})
+	--Duel.Hint(HINT_MESSAGE,1-tp,aux.Stringid(id,3))
+	local g=Group.__add(Duel.GetAttacker(),Duel.GetAttackTarget())
+	local tc=g:GetFirst()
+	while tc do
+		if tc and tc:IsRelateToBattle() and s.protfilter(tc) then
+			local e1=Effect.CreateEffect(c)
+			e1:SetType(EFFECT_TYPE_SINGLE)
+			e1:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
+			e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE+EFFECT_FLAG_CANNOT_DISABLE)
+			e1:SetRange(LOCATION_MZONE)
+			e1:SetValue(1)
+			e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_DAMAGE)
+			tc:RegisterEffect(e1)
+		end
+		tc=g:GetNext()
 	end
+	s.overlayop(e,tp,eg,ep,ev,re,r,rp)
 end
 
---④
+--②：成为效果的对象时
+function s.betcon(e,tp,eg,ep,ev,re,r,rp)
+	return eg:IsExists(s.protfilter,1,nil)
+end
+
+function s.betop(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	aux.SelectFromOptions(tp,{true,aux.Stringid(id,3)})
+	--Duel.Hint(HINT_MESSAGE,1-tp,aux.Stringid(id,3))
+	local g=eg:Filter(s.protfilter,nil)
+	local tc=g:GetFirst()
+	while tc do
+		local e1=Effect.CreateEffect(c)
+		e1:SetType(EFFECT_TYPE_SINGLE)
+		e1:SetCode(EFFECT_IMMUNE_EFFECT)
+		e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE+EFFECT_FLAG_CANNOT_DISABLE)
+		e1:SetRange(LOCATION_MZONE)
+		e1:SetLabelObject(re)
+		e1:SetValue(s.efilter)
+		e1:SetReset(RESET_CHAIN)
+		tc:RegisterEffect(e1)
+		tc=g:GetNext()
+	end
+	s.overlayop(e,tp,eg,ep,ev,re,r,rp)
+end
+
+function s.efilter(e,te)
+	return te==e:GetLabelObject() --and te:GetOwnerPlayer()~=e:GetHandlerPlayer()
+end
+
+--②：那之后，这张卡上没有预知眼指示物放置的场合，
+--把持有这个卡名的1只超量怪兽在这张卡上面重叠当作超量召唤从额外卡组特殊召唤
+function s.oyafilter(c,e,tp)
+	return c:IsType(TYPE_XYZ) and (c:IsCode(CARD_OYA) or c:IsCode(id))
+		and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_XYZ,tp,false,false)
+end
+
+function s.overlayop(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
+	if c:GetCounter(COUNTER_EYE)>0 then return end
+	local g=Duel.GetMatchingGroup(s.oyafilter,tp,LOCATION_EXTRA,0,nil,e,tp)
+	if g:GetCount()==0 then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local tc=g:Select(tp,1,1,nil):GetFirst()
+	if not tc then return end
+	local mg=Group.FromCards(c)
+	tc:SetMaterial(mg)
+	Duel.Overlay(tc,mg)
+	Duel.SpecialSummon(tc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)
+	tc:CompleteProcedure()
+end
+
+--③
 function s.grantcon(e)
 	return e:GetHandler():IsReason(REASON_DESTROY)
 end
@@ -213,11 +213,14 @@ end
 
 function s.defop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
+	--if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
 	e1:SetCode(EFFECT_UPDATE_DEFENSE)
-	e1:SetValue(500)
+	e1:SetValue(300)
 	e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 	c:RegisterEffect(e1)
+	local e2=e1:Clone()
+	e2:SetCode(EFFECT_UPDATE_ATTACK)
+	c:RegisterEffect(e2)
 end

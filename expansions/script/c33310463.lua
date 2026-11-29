@@ -102,7 +102,7 @@ function s.namecon(e,tp,eg,ep,ev,re,r,rp)
 end
 
 function s.randomfilter(c)
-	return c:IsType(TYPE_MONSTER)
+	return c:IsType(TYPE_MONSTER) and c:IsFaceup()
 end
 
 function s.nametg(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -116,7 +116,7 @@ function s.nameop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(s.randomfilter,tp,0,LOCATION_MZONE,nil)
 	if #g==0 then return end
 
-	local tc=g:RandomSelect(tp,1):GetFirst()
+	local tc=Duel.SelectMatchingCard(tp,Card.IsFaceup,tp,0,LOCATION_MZONE,1,1,nil):GetFirst() --g:RandomSelect(tp,1):GetFirst()
 	if not tc then return end
 
 	--卡名也当作「指令对象」使用
