@@ -2,7 +2,7 @@
 local s,id=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()
-	aux.AddLinkProcedure(c,s.lcheck,2,99)
+	aux.AddLinkProcedure(c,nil,2,99,s.lcheck)
 	aux.AddCodeList(c,75643002,75643033)
 	--①
 	c:SetUniqueOnField(1,1,s.uqfilter)
