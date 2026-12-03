@@ -48,6 +48,20 @@ function s.initial_effect(c)
 	local e5=e4:Clone()
 	e5:SetCode(EFFECT_CANNOT_DISEFFECT)
 	c:RegisterEffect(e5)
+
+   --③：给予「斩烬织巢之刃 良秀」效果提示
+	local ge=Effect.CreateEffect(c)
+	ge:SetDescription(aux.Stringid(id,3))
+	ge:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
+	ge:SetOperation(s.btop)
+	local e6=Effect.CreateEffect(c)
+	e6:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_GRANT)
+	e6:SetRange(LOCATION_GRAVE)
+	e6:SetTargetRange(LOCATION_MZONE,0)
+	e6:SetCondition(s.grantcon)
+	e6:SetTarget(s.granttg)
+	e6:SetLabelObject(ge)
+	c:RegisterEffect(e6)
 end
 
 --连接素材：怪兽2只以上，其中包含「织巢」或「示指」怪兽
@@ -134,6 +148,32 @@ function s.nameop(e,tp,eg,ep,ev,re,r,rp)
 	tc:RegisterEffect(e2)
 end
 
+--③给与卡片标识
+function s.btop(e,tp,eg,ep,ev,re,r,rp)
+	
+end
+function s.grantcon(e)
+	return e:GetHandler():IsReason(REASON_DESTROY)
+end
+
+function s.gravefilter(c)
+	return c:IsCode(id) and c:IsReason(REASON_DESTROY) --and not c:IsDisabled()
+end
+
+function s.granttg(e,c)
+	if not c:IsFaceup() or not c:IsCode(CARD_RYOSHU) then return false end
+	local h=e:GetHandler()
+	local g=Duel.GetMatchingGroup(s.gravefilter,h:GetControler(),LOCATION_GRAVE,0,nil)
+	local tc=g:GetFirst()
+	while tc do
+		if tc~=h and tc:GetFieldID()<h:GetFieldID() then return false end
+		tc=g:GetNext()
+	end
+	c:RegisterFlagEffect(33310451,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(id,2))
+	return true
+end
+
+
 --③：避免墓地的多张同名卡重复赋予效果
 function s.destroyedfilter(c,fid)
 	return c:IsCode(id) and c:IsReason(REASON_DESTROY) and c:GetFieldID()<fid
@@ -146,7 +186,7 @@ function s.grcon(e)
 end
 
 function s.grtg(e,c)
-	return c:IsFaceup() and c:IsCode(CARD_RYOSHU) and s.flag(c)
+	return c:IsFaceup() and c:IsCode(CARD_RYOSHU) ---and s.flag(c)
 end
 function s.flag(c)
 	c:RegisterFlagEffect(33310451,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(id,2))

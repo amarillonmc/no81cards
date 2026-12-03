@@ -56,8 +56,22 @@ function s.initial_effect(c)
 	e4:SetTargetRange(LOCATION_MZONE,0)
 	e4:SetCondition(s.grcon)
 	e4:SetTarget(s.indtg)
-	e4:SetValue(aux.tgoval)--1回合只有1次不被战斗·对方的效果破坏
+	e4:SetValue(s.indct)
+	--e4:SetValue(aux.tgoval)--1回合只有1次不被战斗·对方的效果破坏
 	c:RegisterEffect(e4)
+	--③：给予「斩烬织巢之刃 良秀」效果
+	local ge=Effect.CreateEffect(c)
+	ge:SetDescription(aux.Stringid(id,3))
+	ge:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
+	ge:SetOperation(s.btop)
+	local e5=Effect.CreateEffect(c)
+	e5:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_GRANT)
+	e5:SetRange(LOCATION_GRAVE)
+	e5:SetTargetRange(LOCATION_MZONE,0)
+	e5:SetCondition(s.grantcon)
+	e5:SetTarget(s.granttg)
+	e5:SetLabelObject(ge)
+	c:RegisterEffect(e5)
 end
 
 --==================== ① ====================
@@ -208,6 +222,30 @@ function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 	--攻击宣言没有“发动的效果”可以无效，因此直接把那只怪兽的效果永久无效化
 	s.disable(c,ac)
 end
+--③给与卡片标识
+function s.btop(e,tp,eg,ep,ev,re,r,rp)
+	
+end
+function s.grantcon(e)
+	return e:GetHandler():IsReason(REASON_DESTROY)
+end
+
+function s.gravefilter(c)
+	return c:IsCode(id) and c:IsReason(REASON_DESTROY) and not c:IsDisabled()
+end
+
+function s.granttg(e,c)
+	if not c:IsFaceup() or not c:IsCode(CARD_RYOSHU) then return false end
+	local h=e:GetHandler()
+	local g=Duel.GetMatchingGroup(s.gravefilter,h:GetControler(),LOCATION_GRAVE,0,nil)
+	local tc=g:GetFirst()
+	while tc do
+		if tc~=h and tc:GetFieldID()<h:GetFieldID() then return false end
+		tc=g:GetNext()
+	end
+	c:RegisterFlagEffect(33310451,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(id,3))
+	return true
+end
 
 --==================== ③（未变更） ====================
 --墓地中只让1张已被破坏的同名卡赋予效果，避免耐性叠加
@@ -222,9 +260,13 @@ function s.grcon(e)
 end
 
 function s.indtg(e,c)
-	return c:IsFaceup() and c:IsCode(CARD_RYOSHU) and s.flag(c)
+	return c:IsFaceup() and c:IsCode(CARD_RYOSHU) --and s.flag(c)
 end
 
+function s.indct(e,re,r,rp)
+	if re:GetHandlerPlayer()==e:GetHandlerPlayer() then return false end
+	return (r&(REASON_BATTLE+REASON_EFFECT))~=0
+end
 function s.flag(c)
 	c:RegisterFlagEffect(CARD_RYOSHU,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(id,3))
 	return true
