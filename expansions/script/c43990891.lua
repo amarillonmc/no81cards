@@ -47,10 +47,12 @@ function c43990891.setop(e,tp,eg,ep,ev,re,r,rp)
 end
 function c43990891.discon(e,tp,eg,ep,ev,re,r,rp)
 	local loc=Duel.GetChainInfo(ev,CHAININFO_TRIGGERING_LOCATION)
-	return ep~=tp and (loc&(LOCATION_HAND+LOCATION_ONFIELD))~=0 and not re:GetHandler():IsRelateToEffect(re)
+	return ep~=tp and (loc&(LOCATION_HAND+LOCATION_ONFIELD))~=0 and not re:GetHandler():IsRelateToEffect(re) and e:GetHandler():GetFlagEffect(43990891)==0
 end
 function c43990891.disop(e,tp,eg,ep,ev,re,r,rp)
+	Duel.Hint(HINT_CARD,0,43990891)
 	Duel.NegateEffect(ev)
+	e:GetHandler():RegisterFlagEffect(43990891,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(43990891,2))
 end
 function c43990891.destg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetFieldGroup(tp,LOCATION_ONFIELD,LOCATION_ONFIELD)

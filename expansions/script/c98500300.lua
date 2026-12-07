@@ -188,7 +188,7 @@ function c98500300.desop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(aux.TRUE,tp,LOCATION_MZONE,0,nil)
 	Duel.SendtoGrave(g,REASON_EFFECT)
 end
-function c98500300.svl(e,re,rp) 
+function c98500300.svl(e, re, rp) 
    local rc=re:GetHandler()
 	return Duel.GetCurrentPhase()==PHASE_END and re:IsActiveType(TYPE_MONSTER)
 		and rc:GetOriginalRace()==RACE_DIVINE and rc:IsControler(tp) and rc:IsLocation(LOCATION_MZONE)

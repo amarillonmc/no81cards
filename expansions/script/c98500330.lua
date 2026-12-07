@@ -9,6 +9,7 @@ function c98500330.initial_effect(c)
 	c:RegisterEffect(e0)
 	--Activate
 	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(98500330,0))
 	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e1:SetType(EFFECT_TYPE_IGNITION)
 	e1:SetRange(LOCATION_SZONE)
@@ -51,7 +52,7 @@ function c98500330.activate(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
 	local sg=Duel.GetMatchingGroup(c98500330.spfilter,tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,0,nil,e,tp)
-	if Duel.IsExistingMatchingCard(c98500330.cfilter2,tp,LOCATION_ONFIELD,0,1,nil)and Duel.GetLocationCount(tp,LOCATION_MZONE)>=3 and not Duel.IsPlayerAffectedByEffect(tp,59822133) and sg:GetClassCount(Card.GetCode)>2 and Duel.SelectYesNo(tp,aux.Stringid(98500330,0)) then
+	if Duel.IsExistingMatchingCard(c98500330.cfilter2,tp,LOCATION_ONFIELD,0,1,nil)and Duel.GetLocationCount(tp,LOCATION_MZONE)>=3 and not Duel.IsPlayerAffectedByEffect(tp,59822133) and sg:GetClassCount(Card.GetCode)>2 and Duel.SelectYesNo(tp,aux.Stringid(98500330,3)) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 		local sg2=sg:SelectSubGroup(tp,aux.dncheck,false,3,3)
 		Duel.SpecialSummon(sg2,0,tp,tp,true,false,POS_FACEUP)

@@ -25,7 +25,7 @@ function cm.initial_effect(c)
 	c:RegisterEffect(e2)
 	--special summon
 	local e3=Effect.CreateEffect(c)
-	e3:SetDescription(aux.Stringid(m,1))
+	e3:SetDescription(aux.Stringid(m,2))
 	e3:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e3:SetType(EFFECT_TYPE_IGNITION)
 	e3:SetRange(LOCATION_GRAVE)
@@ -36,6 +36,7 @@ function cm.initial_effect(c)
 	c:RegisterEffect(e3)
 	--
 	local e4=Effect.CreateEffect(c)
+	e4:SetDescription(aux.Stringid(m,1))
 	e4:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 	e4:SetProperty(EFFECT_FLAG_DELAY)
 	e4:SetCode(EVENT_SUMMON_SUCCESS)
@@ -68,7 +69,7 @@ function cm.srtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.SetOperationInfo(0,CATEGORY_TODECK,nil,1,tp,LOCATION_HAND)
 end
 function cm.srop(e,tp,eg,ep,ev,re,r,rp)
-	--splimit
+  --splimit
 	local c=e:GetHandler()
 	local e0=Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_FIELD)
@@ -80,13 +81,16 @@ function cm.srop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.RegisterEffect(e0,tp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
 	local g=Duel.SelectMatchingCard(tp,cm.srfilter,tp,LOCATION_DECK,0,1,1,nil)
-	if g:GetCount()>0 and Duel.SendtoHand(g,nil,REASON_EFFECT)>0 and g:GetFirst():IsLocation(LOCATION_HAND) and Duel.IsExistingMatchingCard(cm.tgfilter2,tp,LOCATION_MZONE,0,1,nil) then
+	if g:GetCount()>0 then
+	  Duel.SendtoHand(g,nil,REASON_EFFECT) 
 		Duel.ConfirmCards(1-tp,g)
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
+		Duel.BreakEffect()
+ if Duel.IsExistingMatchingCard(cm.tgfilter2,tp,LOCATION_MZONE,0,1,nil) then
+	  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
 		local sg=Duel.SelectMatchingCard(tp,cm.tgfilter2,tp,LOCATION_MZONE,0,1,1,nil)
-		if sg:GetCount()>0 then
-			Duel.BreakEffect()
+		if sg:GetCount()>0 then			
 			Duel.Release(sg,REASON_EFFECT)
+			end
 		end
 	end
 end
@@ -111,16 +115,17 @@ function cm.spop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function cm.xgop(e,tp,eg,ep,ev,re,r,rp)
-		 local lg=e:GetHandler():GetLinkedGroup()
-		 local tc1=lg:GetFirst()
-		 while tc1 do
-		 tc1:RegisterFlagEffect(7373632,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(7373632,0))   
-		 tc1=lg:GetNext()  
-	end   
+		local c=e:GetHandler()
+    local g=eg:Filter(cm.cfilter2,nil,c:GetLinkedGroup())
+    if g:GetCount()>0 then
+        for tc in aux.Next(g) do
+            tc:RegisterFlagEffect(7373632,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(7373632,0))
+        end
+    end
 end
 function cm.thcon(e,tp,eg,ep,ev,re,r,rp)
-	local lg=e:GetHandler():GetLinkedGroup()
-	return eg:IsExists(cm.cfilter2,1,nil,lg)
+	local c=e:GetHandler()
+	return not eg:IsContains(c) and eg:IsExists(cm.cfilter2,1,nil,c:GetLinkedGroup())
 end
 function cm.cfilter2(c,lg)
 	return c:IsRace(RACE_DIVINE) and lg:IsContains(c)

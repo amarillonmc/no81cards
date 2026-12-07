@@ -37,7 +37,7 @@ function c98500318.desop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Destroy(g,REASON_EFFECT)
 	local dc=Duel.GetOperatedGroup():FilterCount(c98500318.sgfilter,nil,1-tp)
 	if dc~=0 and Duel.IsTurnPlayer(tp) and Duel.IsMainPhase() and Duel.IsPlayerCanDraw(tp,dc)
-		and Duel.SelectYesNo(tp,aux.Stringid(98500318,0)) then
+		and Duel.SelectYesNo(tp,aux.Stringid(98500318,2)) then
 		Duel.BreakEffect()
 		Duel.Draw(tp,dc,REASON_EFFECT)
 		--cannot attack

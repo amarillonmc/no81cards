@@ -5,14 +5,14 @@ function cm.initial_effect(c)
 	aux.AddCodeList(c,10000020,10000010,10000000)
 	--
 	local e0=Effect.CreateEffect(c)
-	e0:SetDescription(aux.Stringid(m,0))
+	e0:SetDescription(aux.Stringid(m,12))
 	e0:SetType(EFFECT_TYPE_SINGLE)
 	e0:SetCode(EFFECT_TRAP_ACT_IN_HAND)
 	e0:SetCondition(cm.handcon1)
 	c:RegisterEffect(e0)
 	--
 	local e1=Effect.CreateEffect(c)
-	e1:SetDescription(aux.Stringid(m,1))
+	e1:SetDescription(aux.Stringid(m,0))
 	e1:SetCategory(CATEGORY_DESTROY+CATEGORY_DRAW+CATEGORY_ATKCHANGE+CATEGORY_DEFCHANGE+CATEGORY_DISABLE+CATEGORY_RECOVER)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
 	e1:SetCode(EVENT_FREE_CHAIN)
@@ -61,7 +61,7 @@ function cm.destg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local op=0
 	if b1 or b2 or b3 or b4 or b5 or b6 or b7 then
 		op=aux.SelectFromOptions(tp,
-			{b1,aux.Stringid(m,0),0},
+			{b1,aux.Stringid(m,11),0},
 			{b2,aux.Stringid(m,1),1},
 			{b3,aux.Stringid(m,2),2},
 			{b4,aux.Stringid(m,3),3},

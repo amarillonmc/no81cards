@@ -33,7 +33,7 @@ function c98500302.initial_effect(c)
 	c:RegisterEffect(e7)
 	--draw
 	local e2=Effect.CreateEffect(c)
-	e2:SetDescription(aux.Stringid(98500302,0))
+	e2:SetDescription(aux.Stringid(98500302,1))
 	e2:SetCategory(CATEGORY_DRAW+CATEGORY_TODECK)
 	e2:SetType(EFFECT_TYPE_IGNITION)
 	e2:SetRange(LOCATION_MZONE)
@@ -43,7 +43,7 @@ function c98500302.initial_effect(c)
 	c:RegisterEffect(e2)
 	--spsummon
 	local e3=Effect.CreateEffect(c)
-	e3:SetDescription(aux.Stringid(98500302,1))
+	e3:SetDescription(aux.Stringid(98500302,2))
 	e3:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e3:SetType(EFFECT_TYPE_IGNITION)
 	e3:SetRange(LOCATION_MZONE)
@@ -54,7 +54,7 @@ function c98500302.initial_effect(c)
 	c:RegisterEffect(e3)
 	--spsummon
 	local e4=Effect.CreateEffect(c)
-	e4:SetDescription(aux.Stringid(98500302,2))
+	e4:SetDescription(aux.Stringid(98500302,3))
 	e4:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_TODECK)
 	e4:SetType(EFFECT_TYPE_QUICK_O)
 	e4:SetRange(LOCATION_MZONE)
@@ -85,7 +85,7 @@ function c98500302.sprop(c)
 			tc=cg:GetNext()
 		end
 		if cg:GetCount()>0 then
-			c:RegisterFlagEffect(98500302,RESET_EVENT+0xff0000,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(98500302,3))
+			c:RegisterFlagEffect(98500302,RESET_EVENT+0xff0000,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(98500302,4))
 		end
 	end
 end

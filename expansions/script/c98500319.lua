@@ -66,7 +66,7 @@ function c98500319.activate(e,tp,eg,ep,ev,re,r,rp)
 			local sg=Duel.GetMatchingGroup(c98500319.desfilter,tp,0,LOCATION_ONFIELD,nil)
 			if #sg>0 and Duel.GetTurnPlayer()==tp
 				and (Duel.GetCurrentPhase()==PHASE_MAIN1 or Duel.GetCurrentPhase()==PHASE_MAIN2)
-				and Duel.SelectYesNo(tp,aux.Stringid(98500319,0)) then
+				and Duel.SelectYesNo(tp,aux.Stringid(98500319,2)) then
 				Duel.BreakEffect()
 				Duel.Destroy(sg,REASON_EFFECT)
 			end

@@ -30,7 +30,7 @@ function c98500320.initial_effect(c)
 	c:RegisterEffect(e4)
 	-- 启动效果注册
 	local e5=Effect.CreateEffect(c)
-	e5:SetDescription(aux.Stringid(98500320,1))
+	e5:SetDescription(aux.Stringid(98500320,2))
 	e5:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e5:SetType(EFFECT_TYPE_QUICK_O)
 	e5:SetCode(EVENT_FREE_CHAIN)
@@ -90,6 +90,6 @@ function c98500320.operation(e,tp,eg,ep,ev,re,r,rp)
 		e2:SetValue(1)
 		e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
 		tc:RegisterEffect(e2)
-		tc:RegisterFlagEffect(98500320,RESET_EVENT+0xff0000+RESET_PHASE+PHASE_END,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(98500320,2))
+		tc:RegisterFlagEffect(98500320,RESET_EVENT+0xff0000+RESET_PHASE+PHASE_END,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(98500320,3))
 	end
 end

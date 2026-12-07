@@ -26,7 +26,6 @@ function c98500340.initial_effect(c)
 	e3:SetDescription(aux.Stringid(98500340,0))
 	e3:SetType(EFFECT_TYPE_IGNITION)
 	e3:SetRange(LOCATION_MZONE)
-  --e3:SetCondition(c98500340.sumcon)
 	e3:SetCountLimit(1,98500340+2)
 	e3:SetCost(c98500340.sumcost)
 	e3:SetTarget(c98500340.sumtg)
@@ -46,6 +45,7 @@ function c98500340.initial_effect(c)
 	c:RegisterEffect(e5)
 	--spsummon
 	local e6=Effect.CreateEffect(c)
+	e6:SetDescription(aux.Stringid(98500340,2))
 	e6:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e6:SetType(EFFECT_TYPE_IGNITION)
 	e6:SetRange(LOCATION_GRAVE)
@@ -100,7 +100,7 @@ function c98500340.sumcost(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c98500340.sumtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local b1=Duel.IsPlayerCanSummon(tp) and Duel.IsPlayerCanAdditionalSummon(tp) and Duel.GetFlagEffect(tp,98500340)==0
-	local b2=Duel.IsExistingMatchingCard(c98500340.splimit2,tp,LOCATION_MZONE,0,1,nil) and Duel.IsExistingMatchingCard(c98500340.splimit3,tp,LOCATION_HAND,0,1,nil,e,tp) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+	local b2=Duel.IsExistingMatchingCard(c98500340.splimit2,tp,LOCATION_MZONE,0,1,nil) and Duel.IsExistingMatchingCard(c98500340.splimit3,tp,LOCATION_HAND+LOCATION_DECK,0,1,nil,e,tp) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
 	if chk==0 then return b1 or b2 end
 	local op=0
 	if b1 or b2 then
@@ -111,7 +111,7 @@ function c98500340.sumtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	e:SetLabel(op)
 	if op==1 then
 	e:SetCategory(CATEGORY_SPECIAL_SUMMON)
-	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND)
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND+LOCATION_DECK)
 	end	
 end
 function c98500340.sumop(e,tp,eg,ep,ev,re,r,rp)
@@ -129,11 +129,26 @@ function c98500340.sumop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.RegisterFlagEffect(tp,98500340,RESET_PHASE+PHASE_END,0,1)
 	elseif op==1 then
 	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
-	   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	   local sg=Duel.SelectMatchingCard(tp,c98500340.splimit3,tp,LOCATION_HAND,0,1,1,nil,e,tp)
-		if sg:GetCount()>0 then
-			Duel.SpecialSummon(sg,0,tp,tp,true,false,POS_FACEUP)
-		end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local g=Duel.SelectMatchingCard(tp,c98500340.splimit3,tp,LOCATION_HAND+LOCATION_DECK,0,1,1,nil,e,tp)
+	local tc=g:GetFirst()
+	local c=e:GetHandler()
+	if tc and Duel.SpecialSummonStep(tc,0,tp,tp,true,false,POS_FACEUP) then
+		local e1=Effect.CreateEffect(c)
+		e1:SetType(EFFECT_TYPE_SINGLE)
+		e1:SetCode(EFFECT_DISABLE)
+		e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+		e1:SetReset(RESET_EVENT+RESETS_STANDARD)
+		tc:RegisterEffect(e1)
+		local e2=Effect.CreateEffect(c)
+		e2:SetType(EFFECT_TYPE_SINGLE)
+		e2:SetCode(EFFECT_DISABLE_EFFECT)
+		e2:SetValue(RESET_TURN_SET)
+		e2:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+		e2:SetReset(RESET_EVENT+RESETS_STANDARD)
+		tc:RegisterEffect(e2)
+	end
+	  Duel.SpecialSummonComplete()	 
 	end
 end
 function c98500340.cfilter(c,lg)
@@ -145,15 +160,12 @@ function c98500340.effcon(e,tp,eg,ep,ev,re,r,rp)
 end
 function c98500340.effop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	local lg=c:GetLinkedGroup()
-	local g=eg:Filter(c98500340.cfilter,nil,c:GetLinkedGroup())
-	if g:GetCount()>0 then
-		local tc=g:GetFirst()
-		while tc do
-			tc:RegisterFlagEffect(7373632,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(7373632,0))
-			tc=g:GetNext()
-		end
-	end
+  local g=eg:Filter(c98500340.cfilter,nil,c:GetLinkedGroup())
+    if g:GetCount()>0 then
+        for tc in aux.Next(g) do
+            tc:RegisterFlagEffect(7373632, RESET_EVENT+RESETS_STANDARD, EFFECT_FLAG_CLIENT_HINT, 1, 0, aux.Stringid(7373632, 0))
+        end
+    end
 end
 function c98500340.filter(c)
 	return c:IsCode(98500311) and c:IsFaceup()

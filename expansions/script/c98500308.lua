@@ -1,8 +1,6 @@
 --三幻神之力2
 function c98500308.initial_effect(c)
-	aux.AddCodeList(c,10000000)
-	aux.AddCodeList(c,10000010)
-	aux.AddCodeList(c,10000020)
+	aux.AddCodeList(c,10000000,10000010,10000020)
 	--Activate
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
@@ -10,6 +8,7 @@ function c98500308.initial_effect(c)
 	c:RegisterEffect(e1)
 	--Trap activate in set turn
 	local e2=Effect.CreateEffect(c)
+	e2:SetDescription(aux.Stringid(98500308,0))
 	e2:SetType(EFFECT_TYPE_FIELD)
 	e2:SetCode(EFFECT_TRAP_ACT_IN_SET_TURN)
 	e2:SetProperty(EFFECT_FLAG_SET_AVAILABLE)
@@ -19,7 +18,7 @@ function c98500308.initial_effect(c)
 	c:RegisterEffect(e2)
 	--to hand
 	local e3=Effect.CreateEffect(c)
-	e3:SetDescription(aux.Stringid(98500308,0))
+	e3:SetDescription(aux.Stringid(98500308,1))
 	e3:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
 	e3:SetType(EFFECT_TYPE_IGNITION)
 	e3:SetRange(LOCATION_SZONE)
@@ -29,7 +28,7 @@ function c98500308.initial_effect(c)
 	c:RegisterEffect(e3)
 	--to deck
 	local e4=Effect.CreateEffect(c)
-	e4:SetDescription(aux.Stringid(98500308,1))
+	e4:SetDescription(aux.Stringid(98500308,2))
 	e4:SetCategory(CATEGORY_TODECK)
 	e4:SetType(EFFECT_TYPE_IGNITION)
 	e4:SetRange(LOCATION_SZONE)
@@ -51,7 +50,7 @@ function c98500308.activate(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)<4 then return end
 	local g=Duel.GetDecktopGroup(tp,4)
 	Duel.ConfirmCards(tp,g)
-	if g:IsExists(c98500308.filter,1,nil) and Duel.SelectYesNo(tp,aux.Stringid(98500308,2)) then
+	if g:IsExists(c98500308.filter,1,nil) and Duel.SelectYesNo(tp,aux.Stringid(98500308,3)) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
 		local sg=g:FilterSelect(tp,c98500308.filter,1,1,nil)
 		Duel.DisableShuffleCheck()

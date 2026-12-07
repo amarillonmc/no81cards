@@ -6,7 +6,7 @@ function cm.initial_effect(c)
 	aux.EnableChangeCode(c,39913299,LOCATION_HAND+LOCATION_SZONE+LOCATION_GRAVE)
 	--Activate
 	local e1=Effect.CreateEffect(c)
-	e1:SetDescription(aux.Stringid(m,0))
+	e1:SetDescription(aux.Stringid(m,1))
 	e1:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_SEARCH+CATEGORY_TOHAND)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
 	e1:SetCode(EVENT_FREE_CHAIN)
@@ -33,7 +33,7 @@ function cm.srop(e,tp,eg,ep,ev,re,r,rp)
 	--splimit
 	local c=e:GetHandler()
 	local e0=Effect.CreateEffect(c)
-	e0:SetDescription(aux.Stringid(m,1))
+	e0:SetDescription(aux.Stringid(m,0))
 	e0:SetType(EFFECT_TYPE_FIELD)
 	e0:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
 	e0:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
@@ -45,15 +45,15 @@ function cm.srop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.SelectMatchingCard(tp,cm.srfilter,tp,LOCATION_DECK,0,1,1,nil)
 	if #g>0 then
 				Duel.SendtoHand(g,nil,REASON_EFFECT)
-				Duel.ConfirmCards(1-tp,g)
-			end
-	Duel.BreakEffect()
+				Duel.ConfirmCards(1-tp,g)		
+	      Duel.BreakEffect()
 	if Duel.IsExistingMatchingCard(cm.tgfilter2,tp,LOCATION_MZONE,0,1,nil) and Duel.IsExistingMatchingCard(cm.spfilter,tp,LOCATION_HAND,0,1,nil,e,tp) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
 	 and Duel.SelectYesNo(tp,aux.Stringid(m,2)) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 		local sg=Duel.SelectMatchingCard(tp,cm.spfilter,tp,LOCATION_HAND,0,1,1,nil,e,tp)
 		if sg:GetCount()>0 then
 			Duel.SpecialSummon(sg,0,tp,tp,true,false,POS_FACEUP)
+			end
 		end
 	end
 end

@@ -79,17 +79,17 @@ end
 function c43990890.ctop(e,tp,eg,ep,ev,re,r,rp)
 	local code,p=Duel.GetChainInfo(ev,CHAININFO_TRIGGERING_CODE,CHAININFO_TRIGGERING_CONTROLER)
 	if code~=43990899 or p~=tp or not e:GetHandler():AddCounter(0x511,1) then return end
-	local b1=Duel.GetFieldGroupCount(tp,LOCATION_ONFIELD,LOCATION_ONFIELD)>0 and e:GetHandler():IsCanRemoveCounter(tp,0x511,4,REASON_EFFECT)
-	local b2=Duel.IsPlayerCanDraw(tp,1) and e:GetHandler():IsCanRemoveCounter(tp,0x511,6,REASON_EFFECT)
+	local b1=Duel.GetFieldGroupCount(tp,LOCATION_ONFIELD,LOCATION_ONFIELD)>0 and e:GetHandler():IsCanRemoveCounter(tp,0x511,6,REASON_EFFECT)
+	local b2=Duel.IsPlayerCanDraw(tp,1) and e:GetHandler():IsCanRemoveCounter(tp,0x511,8,REASON_EFFECT)
 	local b3=Duel.IsExistingMatchingCard(c43990890.spfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp) and e:GetHandler():IsCanRemoveCounter(tp,0x511,15,REASON_EFFECT)
 	if not (b1 or b2 or b3) then return end
 	local ct=aux.SelectFromOptions(tp,
-		{b1,aux.Stringid(43990890,1),4},
-		{b2,aux.Stringid(43990890,2),6},
+		{b1,aux.Stringid(43990890,1),6},
+		{b2,aux.Stringid(43990890,2),8},
 		{b3,aux.Stringid(43990890,3),15},
 		{true,aux.Stringid(43990890,4),0})
 	if ct==0 then return else Duel.BreakEffect() e:GetHandler():RemoveCounter(tp,0x511,ct,REASON_EFFECT) end
-	if ct==4 then
+	if ct==6 then
 		local g=Duel.GetFieldGroup(tp,LOCATION_ONFIELD,LOCATION_ONFIELD)
 		if #g>1 then
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
@@ -97,7 +97,7 @@ function c43990890.ctop(e,tp,eg,ep,ev,re,r,rp)
 		end
 		Duel.HintSelection(g)
 		Duel.Destroy(g,REASON_EFFECT)
-	elseif ct==6 then
+	elseif ct==8 then
 		Duel.Draw(tp,1,REASON_EFFECT)
 	elseif ct==15 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
