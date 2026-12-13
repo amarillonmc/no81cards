@@ -1,11 +1,10 @@
---飘摇之星宿 塞拉斯塔布
+--飘摇之星宿 库诺苏拉
 function c9910297.initial_effect(c)
 	--summon
 	local e1=Effect.CreateEffect(c)
-	e1:SetCategory(CATEGORY_SUMMON)
+	e1:SetCategory(CATEGORY_MSET)
 	e1:SetType(EFFECT_TYPE_IGNITION)
 	e1:SetRange(LOCATION_HAND)
-	e1:SetCountLimit(1,9910297)
 	e1:SetCost(c9910297.sumcost)
 	e1:SetTarget(c9910297.sumtg)
 	e1:SetOperation(c9910297.sumop)
@@ -38,21 +37,41 @@ function c9910297.sumcost(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c9910297.sumtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
-	if chk==0 then return c:IsSummonable(true,nil,1) or c:IsMSetable(true,nil,1) end
-	Duel.SetOperationInfo(0,CATEGORY_SUMMON,c,1,0,0)
+	if chk==0 then return (c:IsSummonable(true,nil,1) or c:IsMSetable(true,nil,1)) or Duel.GetFlagEffect(tp,9910297)==0 end
 end
 function c9910297.sumop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	if not c:IsRelateToEffect(e) then return end
-	local pos=0
-	if c:IsSummonable(true,nil,1) then pos=pos+POS_FACEUP_ATTACK end
-	if c:IsMSetable(true,nil,1) then pos=pos+POS_FACEDOWN_DEFENSE end
-	if pos==0 then return end
-	if Duel.SelectPosition(tp,c,pos)==POS_FACEUP_ATTACK then
-		Duel.Summon(tp,c,true,nil,1)
+	local b1=c:IsRelateToChain() and (c:IsSummonable(true,nil,1) or c:IsMSetable(true,nil,1))
+	local b2=Duel.GetFlagEffect(tp,9910297)==0
+	local op=0
+	if b1 and b2 then op=Duel.SelectOption(tp,aux.Stringid(9910297,0),aux.Stringid(9910297,1))
+	elseif b1 then op=Duel.SelectOption(tp,aux.Stringid(9910297,0))
+	elseif b2 then op=Duel.SelectOption(tp,aux.Stringid(9910297,1))+1
+	else return end
+	if op==0 then
+		local pos=0
+		if c:IsSummonable(true,nil,1) then pos=pos+POS_FACEUP_ATTACK end
+		if c:IsMSetable(true,nil,1) then pos=pos+POS_FACEDOWN_DEFENSE end
+		if pos==0 then return end
+		if Duel.SelectPosition(tp,c,pos)==POS_FACEUP_ATTACK then
+			Duel.Summon(tp,c,true,nil,1)
+		else
+			Duel.MSet(tp,c,true,nil,1)
+		end
 	else
-		Duel.MSet(tp,c,true,nil,1)
+		local e1=Effect.CreateEffect(e:GetHandler())
+		e1:SetType(EFFECT_TYPE_FIELD)
+		e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+		e1:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
+		e1:SetTargetRange(1,0)
+		e1:SetTarget(c9910297.splimit)
+		e1:SetReset(RESET_PHASE+PHASE_END)
+		Duel.RegisterEffect(e1,tp)
+		Duel.RegisterFlagEffect(tp,9910297,RESET_PHASE+PHASE_END,0,1)
 	end
+end
+function c9910297.splimit(e,c)
+	return c:IsLocation(LOCATION_EXTRA)
 end
 function c9910297.chainop(e,tp,eg,ep,ev,re,r,rp)
 	if tp~=Duel.GetTurnPlayer() or ep~=tp then return end
@@ -63,7 +82,7 @@ function c9910297.chainop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.SetChainLimit(c9910297.chainlm2)
 	end
 end
-function c9910297.chainlm(re,rp,tp)
+function c9910297.chainlm1(re,rp,tp)
 	return tp==rp or not re:IsHasType(EFFECT_TYPE_ACTIVATE)
 end
 function c9910297.chainlm2(re,rp,tp)

@@ -37,7 +37,7 @@ function c9911109.initial_effect(c)
 	e4:SetOperation(c9911109.flagop)
 	e4:SetLabelObject(e3)
 	c:RegisterEffect(e4)
-	--tohand
+	--to hand
 	local e5=Effect.CreateEffect(c)
 	e5:SetCategory(CATEGORY_TOHAND)
 	e5:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
@@ -48,15 +48,16 @@ function c9911109.initial_effect(c)
 	e5:SetOperation(c9911109.thop)
 	e5:SetLabelObject(e3)
 	c:RegisterEffect(e5)
-	--limit
+	--recycle
 	local e6=Effect.CreateEffect(c)
-	e6:SetCategory(CATEGORY_SUMMON)
+	e6:SetCategory(CATEGORY_TOHAND+CATEGORY_GRAVE_ACTION)
 	e6:SetType(EFFECT_TYPE_QUICK_O)
 	e6:SetCode(EVENT_CHAINING)
 	e6:SetRange(LOCATION_MZONE)
 	e6:SetCountLimit(1)
-	e6:SetCondition(c9911109.limcon)
-	e6:SetOperation(c9911109.limop)
+	e6:SetCondition(c9911109.reccon)
+	e6:SetTarget(c9911109.rectg)
+	e6:SetOperation(c9911109.recop)
 	e6:SetLabelObject(e3)
 	c:RegisterEffect(e6)
 end
@@ -137,37 +138,42 @@ function c9911109.thop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.SendtoHand(g,nil,REASON_EFFECT)
 	end
 end
-function c9911109.limcon(e,tp,eg,ep,ev,re,r,rp)
+function c9911109.reccon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsSummonType(SUMMON_TYPE_ADVANCE) and rp==1-tp and re:IsActiveType(TYPE_SPELL+TYPE_TRAP)
 end
-function c9911109.sumfilter(c)
-	return c:IsSummonable(true,nil)
+function c9911109.rectg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(Card.IsAbleToHand,tp,LOCATION_GRAVE+LOCATION_REMOVED,0,2,nil) end
+	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,2,tp,LOCATION_GRAVE+LOCATION_REMOVED)
 end
-function c9911109.limop(e,tp,eg,ep,ev,re,r,rp)
+function c9911109.recop(e,tp,eg,ep,ev,re,r,rp)
 	local lab=e:GetLabelObject():GetLabel()
-	local e1=Effect.CreateEffect(e:GetHandler())
-	e1:SetType(EFFECT_TYPE_FIELD)
-	e1:SetProperty(EFFECT_FLAG_SET_AVAILABLE)
-	e1:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
-	e1:SetTargetRange(LOCATION_ONFIELD,0)
-	e1:SetValue(1)
-	e1:SetReset(RESET_CHAIN)
-	Duel.RegisterEffect(e1,tp)
-	local e2=Effect.CreateEffect(e:GetHandler())
-	e2:SetType(EFFECT_TYPE_FIELD)
-	e2:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
-	e2:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
-	e2:SetReset(RESET_CHAIN)
-	e2:SetTargetRange(0,1)
-	Duel.RegisterEffect(e2,tp)
-	if Duel.IsExistingMatchingCard(c9911109.sumfilter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,nil)
-		and bit.band(lab,2)~=0 and Duel.SelectYesNo(tp,aux.Stringid(9911109,1)) then
-		Duel.BreakEffect()
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SUMMON)
-		local g=Duel.SelectMatchingCard(tp,c9911109.sumfilter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,1,nil)
-		local tc=g:GetFirst()
-		if tc then
-			Duel.Summon(tp,tc,true,nil)
+	local rg=Duel.GetMatchingGroup(aux.NecroValleyFilter(Card.IsAbleToHand),tp,LOCATION_GRAVE+LOCATION_REMOVED,0,nil)
+	if rg:GetCount()<2 then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+	local sg=rg:Select(tp,2,2,nil)
+	if sg:GetCount()>0 then
+		Duel.HintSelection(sg)
+		if Duel.SendtoHand(sg,nil,REASON_EFFECT)>0 and sg:FilterCount(Card.IsLocation,nil,LOCATION_HAND)>0
+			and bit.band(lab,2)~=0 then
+			local g1=Duel.GetFieldGroup(tp,LOCATION_MZONE,0)
+			if g1:GetCount()>0 then
+				Duel.BreakEffect()
+				local nc=g1:GetFirst()
+				while nc do
+					local e1=Effect.CreateEffect(e:GetHandler())
+					e1:SetType(EFFECT_TYPE_SINGLE)
+					e1:SetCode(EFFECT_IMMUNE_EFFECT)
+					e1:SetProperty(EFFECT_FLAG_SET_AVAILABLE)
+					e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
+					e1:SetValue(c9911109.efilter)
+					e1:SetOwnerPlayer(tp)
+					nc:RegisterEffect(e1)
+					nc=g1:GetNext()
+				end
+			end
 		end
 	end
+end
+function c9911109.efilter(e,re)
+	return e:GetOwnerPlayer()~=re:GetOwnerPlayer()
 end
