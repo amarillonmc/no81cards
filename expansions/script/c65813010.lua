@@ -34,7 +34,7 @@ function s.initial_effect(c)
 	--Activate
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,0))
-	e2:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_TOGRAVE)
+	e2:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_TOGRAVE+CATEGORY_DECKDES)
 	e2:SetType(EFFECT_TYPE_ACTIVATE)
 	e2:SetCode(EVENT_FREE_CHAIN)
 	e2:SetTarget(s.target)
@@ -104,7 +104,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		local tc=g:GetFirst()
 		if tc then
 			if tc:IsLocation(LOCATION_DECK) then
-	 			Duel.SendtoGrave(tc,REASON_EFFECT)
+				Duel.SendtoGrave(tc,REASON_EFFECT)
 			else
 				Duel.SendtoGrave(tc,REASON_EFFECT+REASON_RETURN)
 			end
