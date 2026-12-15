@@ -19,7 +19,6 @@ function c9910925.initial_effect(c)
 	e2:SetRange(LOCATION_MZONE)
 	e2:SetCountLimit(1)
 	e2:SetHintTiming(0,TIMINGS_CHECK_MONSTER+TIMING_END_PHASE)
-	e2:SetCountLimit(1)
 	e2:SetCondition(c9910925.descon)
 	e2:SetTarget(c9910925.destg)
 	e2:SetOperation(c9910925.desop)
@@ -58,7 +57,7 @@ function c9910925.spop(e,tp,eg,ep,ev,re,r,rp,c)
 	Duel.SendtoGrave(sg,REASON_SPSUMMON)
 end
 function c9910925.descon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():GetFlagEffect(9910925)==0
+	return Duel.GetTurnCount()~=e:GetHandler():GetFlagEffectLabel(9910925)
 end
 function c9910925.fselect(g)
 	return g:IsExists(Card.IsFacedown,1,nil)
@@ -75,7 +74,10 @@ end
 function c9910925.desop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS):Filter(Card.IsRelateToEffect,nil,e)
 	Duel.Destroy(g,REASON_EFFECT)
-	e:GetHandler():RegisterFlagEffect(9910925,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,0,2)
+	local c=e:GetHandler()
+	if c:IsRelateToChain() then
+		c:RegisterFlagEffect(9910925,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,0,2,Duel.GetTurnCount()+1)
+	end
 end
 function c9910925.thcon1(e,tp,eg,ep,ev,re,r,rp)
 	local tc=eg:GetFirst()
