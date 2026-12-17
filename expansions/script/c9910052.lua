@@ -72,14 +72,14 @@ function c9910052.backop(e,tp,eg,ep,ev,re,r,rp)
 	e:GetHandler():SetEntityCode(9910050)
 end
 function c9910052.setfilter(c)
-	return c:IsSetCard(0x6957) and c:IsType(TYPE_TRAP) and c:IsSSetable()
+	return c:IsFaceupEx() and c:IsSetCard(0x6957) and c:IsType(TYPE_TRAP) and c:IsSSetable()
 end
 function c9910052.settg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(c9910052.setfilter,tp,LOCATION_DECK,0,1,nil) end
+	if chk==0 then return Duel.IsExistingMatchingCard(c9910052.setfilter,tp,LOCATION_DECK+LOCATION_GRAVE+LOCATION_REMOVED,0,1,nil) end
 end
 function c9910052.setop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)
-	local g=Duel.SelectMatchingCard(tp,c9910052.setfilter,tp,LOCATION_DECK,0,1,1,nil)
+	local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c9910052.setfilter),tp,LOCATION_DECK+LOCATION_GRAVE+LOCATION_REMOVED,0,1,1,nil)
 	if #g>0 then
 		Duel.SSet(tp,g)
 	end
