@@ -41,7 +41,7 @@ function c28315548.icon(e,tp,eg,ep,ev,re,r,rp)
 	return not (e:GetHandler():IsHasEffect(28346765) and e:GetHandler():IsOriginalSetCard(0x283))
 end
 function c28315548.qcon(e,tp,eg,ep,ev,re,r,rp)
-	return not (e:GetHandler():IsHasEffect(28346765) and e:GetHandler():IsOriginalSetCard(0x283))
+	return e:GetHandler():IsHasEffect(28346765) and e:GetHandler():IsOriginalSetCard(0x283)
 end
 function c28315548.tdfilter(c)
 	return c:IsFaceupEx() and c:IsAbleToDeck()--c:IsType(TYPE_MONSTER+TYPE_SPELL) and 
