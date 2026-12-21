@@ -103,6 +103,7 @@ function c28325122.cpop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_OPERATECARD)
 		tc=g:Select(tp,1,1,nil):GetFirst()
 	end
+	Duel.ConfirmCards(1-tp,tc)
 	c28325122.effect_list={}
 	tc:IsOriginalEffectProperty(c28325122.efilter)
 	local e_list={}

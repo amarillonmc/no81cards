@@ -37,10 +37,10 @@ function c28315443.initial_effect(c)
 	c:RegisterEffect(e3)
 end
 function c28315443.icon(e,tp,eg,ep,ev,re,r,rp)
-	return not (Duel.IsPlayerAffectedByEffect(tp,28361833)~=nil and e:GetHandler():IsOriginalSetCard(0x283))
+	return not (e:GetHandler():IsHasEffect(28346765) and e:GetHandler():IsOriginalSetCard(0x283))
 end
 function c28315443.qcon(e,tp,eg,ep,ev,re,r,rp)
-	return Duel.IsPlayerAffectedByEffect(tp,28361833)~=nil and e:GetHandler():IsOriginalSetCard(0x283)
+	return e:GetHandler():IsHasEffect(28346765) and e:GetHandler():IsOriginalSetCard(0x283)
 end
 function c28315443.tdfilter(c)
 	return c:IsFaceupEx() and c:IsAbleToDeck()--c:IsType(TYPE_MONSTER+TYPE_SPELL) and 

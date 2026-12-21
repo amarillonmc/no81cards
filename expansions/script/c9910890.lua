@@ -1,4 +1,4 @@
---共生试验体 龙魂教巫
+--共生试验体 裂风飞螅
 function c9910890.initial_effect(c)
 	aux.AddCodeList(c,9910871)
 	--fusion material
@@ -22,17 +22,16 @@ function c9910890.initial_effect(c)
 	local e2=e1:Clone()
 	e2:SetCode(EFFECT_UPDATE_DEFENSE)
 	c:RegisterEffect(e2)
-	--recycle
+	--atk&def up
 	local e3=Effect.CreateEffect(c)
-	e3:SetCategory(CATEGORY_TOHAND)
 	e3:SetType(EFFECT_TYPE_QUICK_O)
 	e3:SetCode(EVENT_CHAINING)
 	e3:SetProperty(EFFECT_FLAG_NO_TURN_RESET)
 	e3:SetRange(LOCATION_MZONE)
 	e3:SetCountLimit(1)
-	e3:SetCondition(c9910890.thcon)
-	e3:SetTarget(c9910890.thtg)
-	e3:SetOperation(c9910890.thop)
+	e3:SetCondition(c9910890.atkcon)
+	e3:SetTarget(c9910890.atktg)
+	e3:SetOperation(c9910890.atkop)
 	c:RegisterEffect(e3)
 end
 function c9910890.ffilter(c,fc,sub,mg,sg)
@@ -49,22 +48,21 @@ function c9910890.atkval(e,c)
 	local ct=g:GetClassCount(Card.GetRace)
 	return ct*300
 end
-function c9910890.thcon(e,tp,eg,ep,ev,re,r,rp)
+function c9910890.atkcon(e,tp,eg,ep,ev,re,r,rp)
 	return rp==1-tp
 end
-function c9910890.thfilter(c)
-	return c:IsFaceup() and aux.IsCodeListed(c,9910871) and c:IsAbleToHand()
-end
-function c9910890.thtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chk==0 then return Duel.IsExistingMatchingCard(c9910890.thfilter,tp,LOCATION_REMOVED,0,1,nil) end
-	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_REMOVED)
+function c9910890.atktg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+	if chk==0 then return true end
 	e:GetHandler():RegisterFlagEffect(0,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(9910890,0))
 end
-function c9910890.thop(e,tp,eg,ep,ev,re,r,rp,chk)
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-	local g=Duel.SelectMatchingCard(tp,c9910890.thfilter,tp,LOCATION_REMOVED,0,1,1,nil)
-	if g:GetCount()>0 then
-		Duel.SendtoHand(g,nil,REASON_EFFECT)
-		Duel.ConfirmCards(1-tp,g)
-	end
+function c9910890.atkop(e,tp,eg,ep,ev,re,r,rp,chk)
+	local e1=Effect.CreateEffect(e:GetHandler())
+	e1:SetType(EFFECT_TYPE_FIELD)
+	e1:SetCode(EFFECT_UPDATE_ATTACK)
+	e1:SetTargetRange(LOCATION_MZONE,0)
+	e1:SetValue(300)
+	Duel.RegisterEffect(e1,tp)
+	local e2=e1:Clone()
+	e2:SetCode(EFFECT_UPDATE_DEFENSE)
+	Duel.RegisterEffect(e2,tp)
 end

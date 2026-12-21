@@ -32,7 +32,7 @@ function c28316149.initial_effect(c)
 	--c28316149.field_effect=e2
 end
 function c28316149.spcon(e,tp,eg,ep,ev,re,r,rp)
-	return (Duel.GetTurnPlayer()==tp or Duel.GetCurrentPhase()>=PHASE_BATTLE_START and Duel.GetCurrentPhase()<=PHASE_BATTLE) or (Duel.IsPlayerAffectedByEffect(tp,28361833)~=nil and e:GetHandler():IsOriginalSetCard(0x283))
+	return (Duel.GetTurnPlayer()==tp or Duel.GetCurrentPhase()>=PHASE_BATTLE_START and Duel.GetCurrentPhase()<=PHASE_BATTLE) or (e:GetHandler():IsHasEffect(28346765) and e:GetHandler():IsOriginalSetCard(0x283))
 end
 function c28316149.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end

@@ -32,10 +32,10 @@ function c28315944.initial_effect(c)
 	c28315944.recover_effect=e2
 end
 function c28315944.icon(e,tp,eg,ep,ev,re,r,rp)
-	return not (Duel.IsPlayerAffectedByEffect(tp,28361833)~=nil and e:GetHandler():IsOriginalSetCard(0x283)) and Duel.GetLP(tp)>8000
+	return not (e:GetHandler():IsHasEffect(28346765) and e:GetHandler():IsOriginalSetCard(0x283)) and Duel.GetLP(tp)>8000
 end
 function c28315944.qcon(e,tp,eg,ep,ev,re,r,rp)
-	return Duel.IsPlayerAffectedByEffect(tp,28361833)~=nil and e:GetHandler():IsOriginalSetCard(0x283) and Duel.GetLP(tp)>8000
+	return e:GetHandler():IsHasEffect(28346765) and e:GetHandler():IsOriginalSetCard(0x283) and Duel.GetLP(tp)>8000
 end
 function c28315944.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()

@@ -23,8 +23,8 @@ end
 function c28335405.center(c)
 	return aux.IsCodeListed(c,28335405) and c:IsType(TYPE_MONSTER) and c:IsAbleToHand()
 end
-function c28335405.target(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(c28335405.center,tp,LOCATION_DECK,0,1,nil) end
+function c28335405.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc,exc)
+	if chk==0 then return Duel.IsExistingMatchingCard(c28335405.center,tp,LOCATION_DECK,0,1,exc) end
 	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
 end
 function c28335405.tgfilter(c)

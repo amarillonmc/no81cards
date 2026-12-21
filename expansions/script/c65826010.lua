@@ -70,6 +70,14 @@ function s.freeszone(tp)
 	end
 	return nil
 end
+--盖放时选择魔陷区位置的禁止掩码（SelectField 的 filter 是禁止掩码，0x201f 禁用怪兽区与场地）
+function s.forbidmask(tp)
+	local forbid=0x201f
+	for tc in aux.Next(Duel.GetMatchingGroup(nil,tp,LOCATION_SZONE,0,nil)) do
+		forbid=forbid|(1<<(8+tc:GetSequence()))
+	end
+	return forbid
+end
 --选项●能不能适用：卡组里还有卡、自己魔陷区有空位
 function s.canbottom(tp)
 	return s.freeszone(tp)~=nil and s.bottomcard(tp)~=nil
@@ -101,7 +109,12 @@ function s.leave_apply(tp,pc)
 	if act==1 then
 		local bc=s.bottomcard(tp)
 		if not bc then return end
-		local seq=s.freeszone(tp)
+		local zone=Duel.SelectField(tp,1,LOCATION_SZONE,0,s.forbidmask(tp),id)
+		if zone==0 then return end
+		local seq=nil
+		for i=0,4 do
+			if (zone>>(8+i))&1==1 then seq=i break end
+		end
 		if not seq then return end
 		--怪兽卡当作通常魔法卡盖放：内核在盖放时检查卡片自己的 EFFECT_MONSTER_SSET，
 		--并把它的值写成 EFFECT_CHANGE_TYPE（官方「アーティファクト」的写法，operations.cpp 的 sset 第 0/3 步）
@@ -173,7 +186,17 @@ function s.leavewatch(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function s.pendop(e,tp,eg,ep,ev,re,r,rp)
-	if not _G.BLUEFISH_PENDING or _G.BLUEFISH_DRAINING then return end
+	if not _G.BLUEFISH_PENDING or _G.BLUEFISH_DRAINING or #_G.BLUEFISH_PENDING==0 then return end
+	--这里的选卡/选位置/特殊召唤会 yield；期间内核执行别的处理时可能再次触发 EVENT_ADJUST，
+	--若又调用同一个效果就会报「recursive event trigger detected」。所以先把当前监听效果摘掉，
+	--再挂一个新的同款监听（新 effect 的 operation 引用不同）；真正重入时 _G.BLUEFISH_DRAINING 为真直接返回
+	e:Reset()
+	local ne=Effect.GlobalEffect()
+	ne:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+	ne:SetCode(EVENT_ADJUST)
+	ne:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+	ne:SetOperation(s.pendop)
+	Duel.RegisterEffect(ne,0)
 	_G.BLUEFISH_DRAINING=true
 	while #_G.BLUEFISH_PENDING>0 do
 		local item=_G.BLUEFISH_PENDING[1]
@@ -204,8 +227,9 @@ function s.capop(e,tp,eg,ep,ev,re,r,rp)
 	if _G.BLUEFISH_CAPPING then return end
 	_G.BLUEFISH_CAPPING=true
 	for p=0,1 do
-		local cap=3
-		if Duel.IsPlayerAffectedByEffect(p,65826040)~=nil then cap=5 end
+		--上限：基础3 +「扩容」每张+2 -「暴涨」每张-1（暂定无上下限，最低0）
+		local cap=3+2*#({Duel.IsPlayerAffectedByEffect(p,65826040)})-#({Duel.IsPlayerAffectedByEffect(p,65826075)})
+		if cap<0 then cap=0 end
 		local g=Duel.GetMatchingGroup(s.capfilter,p,LOCATION_ONFIELD,LOCATION_ONFIELD,nil,p)
 		local n=g:GetCount()
 		if n>cap then

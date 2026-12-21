@@ -12,25 +12,18 @@ function c9910896.initial_effect(c)
 	e1:SetTarget(c9910896.sptg)
 	e1:SetOperation(c9910896.spop)
 	c:RegisterEffect(e1)
-	--xyz summon
+	--xmaterial
 	local e2=Effect.CreateEffect(c)
-	e2:SetDescription(aux.Stringid(9910896,3))
 	e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
-	e2:SetType(EFFECT_TYPE_IGNITION)
+	e2:SetType(EFFECT_TYPE_QUICK_O)
+	e2:SetCode(EVENT_FREE_CHAIN)
 	e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
-	e2:SetRange(LOCATION_HAND)
+	e2:SetRange(LOCATION_MZONE)
 	e2:SetCountLimit(1,9910897)
-	e2:SetTarget(c9910896.sptg2)
-	e2:SetOperation(c9910896.spop2)
+	e2:SetHintTiming(0,TIMINGS_CHECK_MONSTER+TIMING_END_PHASE)
+	e2:SetTarget(c9910896.xmtg)
+	e2:SetOperation(c9910896.xmop)
 	c:RegisterEffect(e2)
-	--add race
-	local e3=Effect.CreateEffect(c)
-	e3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
-	e3:SetCode(EVENT_BE_MATERIAL)
-	e3:SetProperty(EFFECT_FLAG_EVENT_PLAYER)
-	e3:SetCondition(c9910896.racon)
-	e3:SetOperation(c9910896.raop)
-	c:RegisterEffect(e3)
 end
 function c9910896.spfilter(c,e,tp)
 	return c:IsCode(9910896) and c:IsCanBeSpecialSummoned(e,0,tp,false,false) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
@@ -82,97 +75,50 @@ function c9910896.spop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.Destroy(g,REASON_EFFECT)
 	end
 end
-function c9910896.spfilter2(c,tp,mc)
-	if c:IsFacedown() or (c:IsControler(1-tp) and not aux.IsCodeListed(c,9910871)) then return false end
-	local mg=Group.FromCards(c,mc)
-	local e1=nil
-	local e2=nil
-	if c:IsLevelAbove(1) and mc:IsLevelAbove(1) then
-		e1=Effect.CreateEffect(mc)
-		e1:SetType(EFFECT_TYPE_SINGLE)
-		e1:SetCode(EFFECT_XYZ_LEVEL)
-		e1:SetValue(c9910896.xyzlv)
-		e1:SetLabel(mc:GetLevel())
-		c:RegisterEffect(e1,true)
-		e2=Effect.CreateEffect(mc)
-		e2:SetType(EFFECT_TYPE_SINGLE)
-		e2:SetCode(EFFECT_XYZ_LEVEL)
-		e2:SetValue(c9910896.xyzlv)
-		e2:SetLabel(c:GetLevel())
-		mc:RegisterEffect(e2,true)
+function c9910896.xmfilter(c,e)
+	return c:IsFaceup() and c:IsCanOverlay() and c:GetRace()>0 and c:IsCanBeEffectTarget(e)
+end
+function c9910896.spfilter2(c,e,tp)
+	return aux.IsCodeListed(c,9910871) and c:IsType(TYPE_XYZ) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+		and Duel.GetLocationCountFromEx(tp,tp,nil,c)>0
+end
+function c9910896.xmtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+	if chkc then return false end
+	local g=Duel.GetMatchingGroup(c9910896.xmfilter,tp,LOCATION_MZONE,LOCATION_MZONE,nil,e)
+	if chk==0 then return g:GetClassCount(Card.GetRace)>=2
+		and Duel.IsExistingMatchingCard(c9910896.spfilter2,tp,LOCATION_EXTRA,0,1,nil,e,tp) end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_XMATERIAL)
+	local g1=g:SelectSubGroup(tp,aux.drccheck,false,2,2)
+	Duel.SetTargetCard(g1)
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
+end
+function c9910896.xmfilter2(c,e)
+	return c:IsRelateToChain() and not c:IsImmuneToEffect(e)
+end
+function c9910896.xmop(e,tp,eg,ep,ev,re,r,rp)
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local sg=Duel.SelectMatchingCard(tp,c9910896.spfilter2,tp,LOCATION_EXTRA,0,1,1,nil,e,tp)
+	local sc=sg:GetFirst()
+	if sc and Duel.SpecialSummon(sc,0,tp,tp,false,false,POS_FACEUP)>0 then
+		local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS):Filter(c9910896.xmfilter2,nil,e)
+		if #g==0 then return end
+		local og=Group.CreateGroup()
+		for oc in aux.Next(g) do
+			og:Merge(oc:GetOverlayGroup())
+		end
+		if #og>0 then Duel.SendtoGrave(og,REASON_RULE) end
+		Duel.Overlay(sc,g)
+		local race=0
+		local wg=g:Filter(Card.IsType,nil,TYPE_MONSTER)
+		for wbc in aux.Next(wg) do
+			race=race|wbc:GetOriginalRace()
+		end
+		local e1=Effect.CreateEffect(e:GetHandler())
+		e1:SetType(EFFECT_TYPE_FIELD)
+		e1:SetCode(EFFECT_ADD_RACE)
+		e1:SetTargetRange(LOCATION_MZONE,0)
+		e1:SetTarget(aux.TargetBoolFunction(Card.IsType,TYPE_XYZ))
+		e1:SetValue(race)
+		Duel.RegisterEffect(e1,tp)
 	end
-	local res=Duel.IsExistingMatchingCard(c9910896.xyzfilter,tp,LOCATION_EXTRA,0,1,nil,mg)
-	if e1 then e1:Reset() end
-	if e2 then e2:Reset() end
-	return res
-end
-function c9910896.xyzlv(e,c,rc)
-	return e:GetHandler():GetLevel()+e:GetLabel()*0x10000
-end
-function c9910896.xyzfilter(c,mg)
-	return c:IsXyzSummonable(mg,2,2) and c:IsRace(RACE_MACHINE)
-end
-function c9910896.sptg2(e,tp,eg,ep,ev,re,r,rp,chk)
-	local c=e:GetHandler()
-	if chkc then return chkc:IsLocation(LOCATION_MZONE) and c9910896.spfilter2(chkc,tp,c) end
-	if chk==0 then return Duel.IsPlayerCanSpecialSummonCount(tp,2)
-		and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-		and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
-		and Duel.IsExistingTarget(c9910896.spfilter2,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil,tp,c) end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
-	Duel.SelectTarget(tp,c9910896.spfilter2,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil,tp,c)
-	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,c,2,tp,LOCATION_EXTRA)
-end
-function c9910896.spop2(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	if not c:IsRelateToEffect(e) or Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)==0 then return end
-	local tc=Duel.GetFirstTarget()
-	if not tc:IsRelateToEffect(e) or tc:IsFacedown() then return end
-	Duel.AdjustAll()
-	local mg=Group.FromCards(c,tc)
-	if mg:FilterCount(Card.IsLocation,nil,LOCATION_MZONE)<2 then return end
-	local e5=nil
-	local e6=nil
-	if c:IsLevelAbove(1) and tc:IsLevelAbove(1) then
-		e5=Effect.CreateEffect(c)
-		e5:SetType(EFFECT_TYPE_SINGLE)
-		e5:SetCode(EFFECT_XYZ_LEVEL)
-		e5:SetValue(c9910896.xyzlv)
-		e5:SetLabel(tc:GetLevel())
-		e5:SetReset(RESET_EVENT+RESETS_STANDARD)
-		c:RegisterEffect(e5,true)
-		e6=Effect.CreateEffect(c)
-		e6:SetType(EFFECT_TYPE_SINGLE)
-		e6:SetCode(EFFECT_XYZ_LEVEL)
-		e6:SetValue(c9910896.xyzlv)
-		e6:SetLabel(c:GetLevel())
-		e6:SetReset(RESET_EVENT+RESETS_STANDARD)
-		tc:RegisterEffect(e6,true)
-	end
-	local xyzg=Duel.GetMatchingGroup(c9910896.xyzfilter,tp,LOCATION_EXTRA,0,nil,mg)
-	if xyzg:GetCount()>0 then
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		local xyz=xyzg:Select(tp,1,1,nil):GetFirst()
-		c:RegisterFlagEffect(9910896,0,0,1,tc:GetRace())
-		Duel.XyzSummon(tp,xyz,mg)
-	else
-		if e5 then e5:Reset() end
-		if e6 then e5:Reset() end
-	end
-end
-function c9910896.racon(e,tp,eg,ep,ev,re,r,rp)
-	local race=e:GetHandler():GetFlagEffectLabel(9910896)
-	return r==REASON_XYZ and race and race>0
-end
-function c9910896.raop(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	local rc=c:GetReasonCard()
-	local race=c:GetFlagEffectLabel(9910896)
-	c:ResetFlagEffect(9910896)
-	local e1=Effect.CreateEffect(c)
-	e1:SetType(EFFECT_TYPE_SINGLE)
-	e1:SetCode(EFFECT_ADD_RACE)
-	e1:SetValue(race)
-	e1:SetReset(RESET_EVENT+RESETS_STANDARD)
-	rc:RegisterEffect(e1,true)
 end

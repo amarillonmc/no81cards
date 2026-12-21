@@ -45,6 +45,18 @@ function c9910909.initial_effect(c)
 	e4:SetCode(EVENT_BE_MATERIAL)
 	e4:SetCondition(c9910909.thcon)
 	c:RegisterEffect(e4)
+	if not c9910909.global_check then
+		c9910909.global_check=true
+		YUI_SEARCH_CHECK={}
+		local ge1=Effect.CreateEffect(c)
+		ge1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+		ge1:SetCode(EVENT_PHASE_START+PHASE_DRAW)
+		ge1:SetOperation(c9910909.clear)
+		Duel.RegisterEffect(ge1,0)
+	end
+end
+function c9910909.clear(e,tp,eg,ep,ev,re,r,rp)
+	YUI_SEARCH_CHECK={}
 end
 function c9910909.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
@@ -109,7 +121,12 @@ function c9910909.thcon(e,tp,eg,ep,ev,re,r,rp)
 	return r==REASON_FUSION
 end
 function c9910909.thfilter(c)
-	return (aux.IsCodeListed(c,9910871) or c:IsSetCard(0xc954)) and c:IsType(TYPE_SPELL+TYPE_TRAP) and c:IsAbleToHand()
+	if not ((aux.IsCodeListed(c,9910871) or c:IsSetCard(0xc954)) and c:IsType(TYPE_SPELL+TYPE_TRAP) and c:IsAbleToHand()) then return false end
+	for i=1,#YUI_SEARCH_CHECK do
+		local code=YUI_SEARCH_CHECK[i]
+		if c:IsCode(code) then return false end
+	end
+	return true
 end
 function c9910909.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(c9910909.thfilter,tp,LOCATION_DECK,0,1,nil) end
@@ -117,9 +134,14 @@ function c9910909.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c9910909.thop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-	local g=Duel.SelectMatchingCard(tp,c9910909.thfilter,tp,LOCATION_DECK,0,1,1,nil)
-	if #g>0 then
-		Duel.SendtoHand(g,nil,REASON_EFFECT)
-		Duel.ConfirmCards(1-tp,g)
+	local tc=Duel.SelectMatchingCard(tp,c9910909.thfilter,tp,LOCATION_DECK,0,1,1,nil):GetFirst()
+	if tc then
+		local code,code2=tc:GetCode()
+		table.insert(YUI_SEARCH_CHECK,code)
+		if code2 then
+			table.insert(YUI_SEARCH_CHECK,code2)
+		end
+		Duel.SendtoHand(tc,nil,REASON_EFFECT)
+		Duel.ConfirmCards(1-tp,tc)
 	end
 end
