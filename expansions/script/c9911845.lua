@@ -69,10 +69,9 @@ function c9911845.tgop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
 	local g=Duel.SelectMatchingCard(tp,c9911845.tgfilter,tp,LOCATION_DECK,0,1,1,nil)
 	if g:GetCount()>0 and Duel.SendtoGrave(g,REASON_EFFECT)>0 and g:GetFirst():IsLocation(LOCATION_GRAVE)
-		and ec and ec:IsFaceup() and c:IsRelateToChain() and Duel.SelectYesNo(tp,aux.Stringid(9911845,0)) then
-		local g=Duel.GetMatchingGroup(Card.IsFaceup,tp,LOCATION_MZONE,LOCATION_MZONE,nil)
-		local sg=g:Filter(aux.NOT(Card.IsRace),nil,ec:GetRace())
-		if sg:GetCount()<=0 then return end
+		and ec and ec:IsFaceup() and c:IsRelateToChain() then
+		local sg=Duel.GetMatchingGroup(aux.NOT(Card.IsRace),tp,LOCATION_MZONE,LOCATION_MZONE,nil,ec:GetRace())
+		if sg:GetCount()<=0 or not Duel.SelectYesNo(tp,aux.Stringid(9911845,0)) then return end
 		for tc in aux.Next(sg) do
 			local e1=Effect.CreateEffect(c)
 			e1:SetDescription(aux.Stringid(9911845,1))
