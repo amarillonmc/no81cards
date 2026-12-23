@@ -28,9 +28,9 @@ function c9910911.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
 		and Duel.IsExistingMatchingCard(c9910911.cfilter,tp,LOCATION_GRAVE,0,1,nil,e,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
 	local g=Duel.SelectMatchingCard(tp,c9910911.cfilter,tp,LOCATION_GRAVE,0,1,1,nil,e,tp)
+	e:SetLabel(g:GetFirst():GetRace())
 	g:AddCard(e:GetHandler())
 	Duel.Remove(g,POS_FACEUP,REASON_COST)
-	e:SetLabel(g:GetFirst():GetRace())
 end
 function c9910911.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local race=e:GetLabel()
