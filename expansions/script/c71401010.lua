@@ -60,7 +60,7 @@ function c71401010.filter2(c,e,tp)
 	return c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 function c71401010.filter2a(c)
-	return c:IsType(TYPE_LINK) and c:GetLinkedGroupCount()>0
+	return c:IsType(TYPE_LINK)
 end
 function c71401010.tg2(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_MZONE) and c71401010.filter2a(chkc) end
@@ -72,19 +72,19 @@ end
 function c71401010.op2(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetFirstTarget()
 	if not tc:IsRelateToEffect(e) then return end
-	local lct=tc:GetLinkedGroupCount()
+	local lct=tc:GetLink()
 	if lct==0 then return end
 	local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
 	local g=Duel.GetMatchingGroup(c71401010.filter2,tp,LOCATION_HAND,0,nil,e,tp)
 	if ft<=0 or g:GetCount()==0 then return end
 	if Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
-	local ct=math.min(g:GetClassCount(Card.GetAttribute),ft,lct)
+	local ct=math.min(ft,lct)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local sg=g:SelectSubGroup(tp,aux.dabcheck,false,1,ct)
+	local sg=g:Select(tp,1,ct)
 	Duel.SpecialSummon(sg,0,tp,tp,false,false,POS_FACEUP)
 end
 function c71401010.filterc3(c)
-	return c:IsAbleToRemoveAsCost() and c:IsRace(RACE_SPELLCASTER)
+	return c:IsAbleToRemoveAsCost() and c:IsType(TYPE_MONSTER)
 end
 function c71401010.filter3(c,tp)
 	return c:IsType(TYPE_MONSTER) and not c:IsForbidden() and c:CheckUniqueOnField(tp,LOCATION_ONFIELD,nil)
@@ -98,7 +98,8 @@ function c71401010.cost3(e,tp,eg,ep,ev,re,r,rp,chk)
 	yume.heart_crystals.regCostLimit(e,tp)
 end
 function c71401010.tg3(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>0 and Duel.IsExistingMatchingCard(c71401010.filter3,tp,LOCATION_GRAVE+LOCATION_REMOVED,0,1,nil,tp) end
+	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>=2 and Duel.IsExistingMatchingCard(c71401010.filter3,tp,LOCATION_GRAVE+LOCATION_REMOVED,0,2,nil,tp) end
+	Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,nil,2,tp,LOCATION_GRAVE+LOCATION_REMOVED)
 	if e:GetHandler():IsLocation(LOCATION_GRAVE) then
 		e:SetCategory(CATEGORY_GRAVE_SPSUMMON+CATEGORY_SPECIAL_SUMMON)
 	else
@@ -106,11 +107,13 @@ function c71401010.tg3(e,tp,eg,ep,ev,re,r,rp,chk)
 	end
 end
 function c71401010.op3(e,tp,eg,ep,ev,re,r,rp)
-	if Duel.GetLocationCount(tp,LOCATION_SZONE)<=0 then return end
+	if Duel.GetLocationCount(tp,LOCATION_SZONE)<2 then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)
-	local tc=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c71401010.filter3),tp,LOCATION_GRAVE+LOCATION_REMOVED,0,1,1,nil,tp):GetFirst()
-	if tc then
-		local c=e:GetHandler()
+	local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c71401010.filter3),tp,LOCATION_GRAVE+LOCATION_REMOVED,0,1,2,nil,tp)
+	if g:GetCount()==0 then return end
+	local c=e:GetHandler()
+	for tc in aux.Next(g) do
+		if Duel.GetLocationCount(tp,LOCATION_SZONE)<=0 then return end
 		local ctype=Duel.SelectOption(tp,aux.Stringid(71401001,4),aux.Stringid(71401001,5))==0 and TYPE_SPELL or TYPE_TRAP
 		if Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true) then
 			local e1=Effect.CreateEffect(c)
@@ -120,12 +123,12 @@ function c71401010.op3(e,tp,eg,ep,ev,re,r,rp)
 			e1:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TURN_SET)
 			e1:SetValue(ctype+TYPE_CONTINUOUS)
 			tc:RegisterEffect(e1)
-			if c:IsRelateToEffect(e) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-				and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
-				and Duel.SelectYesNo(tp,aux.Stringid(71401010,2)) then
-				Duel.BreakEffect()
-				Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)
-			end
 		end
+	end
+	if c:IsRelateToEffect(e) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+		and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+		and Duel.SelectYesNo(tp,aux.Stringid(71401010,2)) then
+		Duel.BreakEffect()
+		Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)
 	end
 end

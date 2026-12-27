@@ -16,10 +16,17 @@ function s.initial_effect(c)
 	e2:SetCategory(CATEGORY_SUMMON)
 	e2:SetType(EFFECT_TYPE_IGNITION)
 	e2:SetRange(LOCATION_HAND)
+	e2:SetCountLimit(1,id)
 	e2:SetCost(s.smcost)
 	e2:SetTarget(s.smtg)
 	e2:SetOperation(s.smop)
 	c:RegisterEffect(e2)
+	local e3=e2:Clone()
+	e3:SetType(EFFECT_TYPE_QUICK_O)
+	e3:SetHintTiming(0,TIMINGS_CHECK_MONSTER+TIMING_END_PHASE)
+	e3:SetCode(EVENT_FREE_CHAIN)
+	e3:SetCondition(s.spcon2)
+	c:RegisterEffect(e3)
 	--special summon
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_IGNITION)
@@ -42,18 +49,24 @@ function s.initial_effect(c)
 		Duel.RegisterEffect(ge1,0)
 	end
 end
+function s.spcon2(e,tp,eg,ep,ev,re,r,rp)
+	return Duel.IsExistingMatchingCard(s.filter12,tp,LOCATION_MZONE,0,1,nil)
+end
+function s.filter12(c)
+	return c:IsFaceup() and c:IsSetCard(0xc754)
+end
 function s.dualfilter(c)
-	return c:IsSetCard(0xc754) and c:IsAbleToHand()
+	return c:IsSetCard(0xc754) and c:IsAbleToHand() and c:IsFaceupEx()
 end
 function s.sumrcon(e,c,minc)
 	if c==nil then return true end
 	local tp=c:GetControler()
-	local mg=Duel.GetMatchingGroup(s.dualfilter,tp,LOCATION_GRAVE,0,nil)
+	local mg=Duel.GetMatchingGroup(s.dualfilter,tp,LOCATION_GRAVE+LOCATION_REMOVED,0,nil)
 	--local res=(aux.DualNormalCondition(e) and mg:GetCount()>0)
-	return mg:GetCount()>0 
+	return mg:GetCount()>0 and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
 end
 function s.sumrop(e,tp,eg,ep,ev,re,r,rp,c)
-	local mg=Duel.GetMatchingGroup(s.dualfilter,tp,LOCATION_GRAVE,0,nil)
+	local mg=Duel.GetMatchingGroup(s.dualfilter,tp,LOCATION_GRAVE+LOCATION_REMOVED,0,nil)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
 	local tg=mg:Select(tp,1,1,nil)
 	Duel.SendtoHand(tg,nil,REASON_SUMMON)

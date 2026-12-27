@@ -5,7 +5,7 @@ function c9910108.initial_effect(c)
 	QutryZcd.SelfSpsummonEffect(c,CATEGORY_DECKDES,false,c9910108.exchk2,false,c9910108.beftd2,true,nil)
 end
 function c9910108.spfilter(c,e,tp)
-	return c:IsSetCard(0x9958) and c:IsLevelBelow(4) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+	return c:IsSetCard(0x9958) and c:IsCanBeSpecialSummoned(e,0,tp,false,false) and not c:IsCode(9910108)
 end
 function c9910108.exchk2(e,tp)
 	return Duel.IsExistingMatchingCard(c9910108.spfilter,tp,LOCATION_DECK,0,1,nil,e,tp)

@@ -8,7 +8,7 @@ function c43990996.initial_effect(c)
 	e1:SetTarget(c43990996.target)
 	e1:SetOperation(c43990996.activate)
 	c:RegisterEffect(e1)
-	--destroy
+	--[[--destroy
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(43990996,2))
 	e2:SetCategory(CATEGORY_DESTROY)
@@ -20,7 +20,7 @@ function c43990996.initial_effect(c)
 	e2:SetCost(c43990996.descost)
 	e2:SetTarget(c43990996.destg)
 	e2:SetOperation(c43990996.desop)
-	c:RegisterEffect(e2)
+	c:RegisterEffect(e2)]]
 end
 function c43990996.thfilter(c,chk)
 	return c:IsSetCard(0x9510) and not c:IsCode(43990996) and c:IsAbleToHand() and (chk==0 or aux.NecroValleyFilter()(c))

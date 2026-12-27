@@ -54,24 +54,6 @@ end
 
 --rally check 60012059
 --link check 60040052
-if not byd.global_check then
-	byd.global_check=114514
-	local nwc=Duel.GetMatchingGroup(aux.TRUE,1,0x3ff,0x3ff,nil):GetFirst()
-	local ge1=Effect.CreateEffect(nwc)
-		ge1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-		ge1:SetCode(EVENT_SUMMON_SUCCESS)
-		ge1:SetOperation(byd.rallycheck)
-		Duel.RegisterEffect(ge1,0)
-		local ge2=ge1:Clone()
-		ge2:SetCode(EVENT_SPSUMMON_SUCCESS)
-		Duel.RegisterEffect(ge2,0)
-
-		local ge3=Effect.CreateEffect(nwc)
-		ge3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-		ge3:SetCode(EVENT_TO_HAND)
-		ge3:SetOperation(byd.linkcheck)
-		Duel.RegisterEffect(ge3,0)
-end
 function byd.rallycheck(e,tp,eg,ep,ev,re,r,rp)
 	local tc=eg:GetFirst()
 	while tc do
@@ -374,12 +356,15 @@ function byd.skyboundart_start(c)
 	c:RegisterEffect(e1)
 end
 
+function byd.HasCounter(c,ctype)
+	return c:GetCounter(ctype)>0
+end
 function byd.EarthRite(e,tp,eg,ep,ev,re,r,rp,chk)
 	local X=e:GetLabel()
 	if chk==0 then
 		if X<=0 then return false end
 		local counter_count=0
-		local g=Duel.GetMatchingGroup(byd.has62c,tp,LOCATION_ONFIELD,0,nil)
+		local g=Duel.GetMatchingGroup(byd.HasCounter,tp,LOCATION_ONFIELD,0,nil,0x62c)
 		for tc in aux.Next(g) do
 			counter_count=counter_count+tc:GetCounter(0x62c)
 		end
@@ -387,14 +372,14 @@ function byd.EarthRite(e,tp,eg,ep,ev,re,r,rp,chk)
 		return counter_count+magic_count>=X
 	end
 	for i=1,X do
-		local can_remove_counter=Duel.IsExistingMatchingCard(byd.has62c,tp,LOCATION_ONFIELD,0,1,nil)
+		local can_remove_counter=Duel.IsExistingMatchingCard(byd.HasCounter,tp,LOCATION_ONFIELD,0,1,nil,0x62c)
 		local can_send_magic=Duel.IsExistingMatchingCard(byd.earth_rite_filter,tp,LOCATION_ONFIELD,0,1,nil)
 		if not (can_remove_counter or can_send_magic) then break end
 		if can_remove_counter and can_send_magic then
 			local opt=Duel.SelectOption(tp,aux.Stringid(60001511,0),aux.Stringid(60001511,1))
 			if opt==0 then
 				Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-				local g=Duel.SelectMatchingCard(tp,byd.has62c,tp,LOCATION_ONFIELD,0,1,1,nil)
+				local g=Duel.SelectMatchingCard(tp,byd.HasCounter,tp,LOCATION_ONFIELD,0,1,1,nil,0x62c)
 				if #g>0 then
 					g:GetFirst():RemoveCounter(tp,0x62c,1,REASON_COST)
 				end
@@ -407,7 +392,7 @@ function byd.EarthRite(e,tp,eg,ep,ev,re,r,rp,chk)
 			end
 		elseif can_remove_counter then
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-			local g=Duel.SelectMatchingCard(tp,byd.has62c,tp,LOCATION_ONFIELD,0,1,1,nil)
+			local g=Duel.SelectMatchingCard(tp,byd.HasCounter,tp,LOCATION_ONFIELD,0,1,1,nil,0x62c)
 			if #g>0 then
 				g:GetFirst():RemoveCounter(tp,0x62c,1,REASON_COST)
 			end
@@ -423,7 +408,59 @@ end
 function byd.earth_rite_filter(c)
 	return c:IsCode(60012048) and c:GetCounter(0x62c)==0
 end
--- 场上有 0x62c 指示物的卡（本核心没有 Card.HasCounter，传进去等于 nil，会变成「任意卡都通过」）
-function byd.has62c(c)
-	return c:GetCounter(0x62c)>0
+--MTC.ActivateEffect(需要适用的e,调用该函数的tp,调用该函数的e)
+--Thanks to lanpa
+function byd.ActivateEffect(e,tp,oe,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	local cos,tg,op=e:GetCost(),e:GetTarget(),e:GetOperation()
+	if e and (not cos or cos(e,tp,eg,ep,ev,re,r,rp,0)) and (not tg or tg(e,tp,eg,ep,ev,re,r,rp,0)) then
+		oe:SetProperty(e:GetProperty())
+		local code=c:GetOriginalCode()
+		Duel.Hint(HINT_CARD,tp,code)
+		e:UseCountLimit(tp,1,true)
+		c:CreateEffectRelation(e)
+		if cos then cos(e,tp,eg,ep,ev,re,r,rp,1) end
+		if tg then tg(e,tp,eg,ep,ev,re,r,rp,1) end
+		local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
+		if g and #g~=0 then
+			local tg=g:GetFirst()
+			while tg do
+				tg:CreateEffectRelation(e)
+				tg=g:GetNext()
+			end
+		end
+		if op then op(e,tp,eg,ep,ev,re,r,rp) end
+		c:ReleaseEffectRelation(e)
+		if g then
+			tg=g:GetFirst()
+			while tg do
+				tg:ReleaseEffectRelation(e)
+				tg=g:GetNext()
+			end
+		end
+	end
+end
+
+--global check
+if not byd.global_check then
+	byd.global_check=114514
+	local nwc=Duel.GetMatchingGroup(aux.TRUE,1,LOCATION_ONFIELD,LOCATION_ONFIELD,nil):GetFirst()
+	if not nwc then nwc=Duel.GetMatchingGroup(aux.TRUE,1,LOCATION_DECK,LOCATION_DECK,nil):GetFirst() end
+	if not nwc then nwc=Duel.GetMatchingGroup(aux.TRUE,1,0x3ff,0x3ff,nil):GetFirst() end
+	if nwc then
+		local ge1=Effect.CreateEffect(nwc)
+		ge1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+		ge1:SetCode(EVENT_SUMMON_SUCCESS)
+		ge1:SetOperation(byd.rallycheck)
+		Duel.RegisterEffect(ge1,0)
+		local ge2=ge1:Clone()
+		ge2:SetCode(EVENT_SPSUMMON_SUCCESS)
+		Duel.RegisterEffect(ge2,0)
+
+		local ge3=Effect.CreateEffect(nwc)
+		ge3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+		ge3:SetCode(EVENT_TO_HAND)
+		ge3:SetOperation(byd.linkcheck)
+		Duel.RegisterEffect(ge3,0)
+	end
 end

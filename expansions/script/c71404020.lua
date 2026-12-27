@@ -58,7 +58,7 @@ function s.con2(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.cost2(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
-	if chk==0 then return Duel.GetFlagEffect(tp,71404000,tp)==0 and c:IsAbleToDeckAsCost() end
+	if chk==0 then return Duel.GetFlagEffect(tp,71404000)==0 and c:IsAbleToDeckAsCost() end
 	Duel.SendtoDeck(c,nil,SEQ_DECKSHUFFLE,REASON_COST)
 	yume.stellar_memories.RegCostLimit(e,tp)
 end

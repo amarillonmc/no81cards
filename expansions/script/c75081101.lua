@@ -41,7 +41,7 @@ function s.sumrcon(e,c,minc)
 	local tp=c:GetControler()
 	local mg=Duel.GetMatchingGroup(s.dualfilter,tp,LOCATION_DECK,0,nil)
 	--local res=(aux.DualNormalCondition(e) and mg:GetCount()>0)
-	return mg:GetCount()>0 
+	return mg:GetCount()>0 and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
 end
 function s.sumrop(e,tp,eg,ep,ev,re,r,rp,c)
 	local mg=Duel.GetMatchingGroup(s.dualfilter,tp,LOCATION_DECK,0,nil)

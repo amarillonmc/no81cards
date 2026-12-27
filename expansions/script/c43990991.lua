@@ -8,7 +8,7 @@ function c43990991.initial_effect(c)
 	e1:SetTarget(c43990991.target)
 	e1:SetOperation(c43990991.activate)
 	c:RegisterEffect(e1)
-	--draw
+	--[[--draw
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(43990991,2))
 	e2:SetCategory(CATEGORY_DRAW)
@@ -20,7 +20,7 @@ function c43990991.initial_effect(c)
 	e2:SetCost(c43990991.drcost)
 	e2:SetTarget(c43990991.drtg)
 	e2:SetOperation(c43990991.drop)
-	c:RegisterEffect(e2)
+	c:RegisterEffect(e2)]]
 	--counter
 	Duel.AddCustomActivityCounter(43990991,ACTIVITY_CHAIN,c43990991.chainfilter)
 end

@@ -2,7 +2,7 @@
 Duel.LoadScript("c9910100.lua")
 function c9910101.initial_effect(c)
 	--special summon
-	QutryZcd.SelfSpsummonEffect(c,0,true,nil,true,nil,true,nil)
+	QutryZcd.SelfSpsummonEffect(c,0,true,nil,true,nil,true,nil,c9910101.ordsp)
 	--search
 	local e2=Effect.CreateEffect(c)
 	e2:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
@@ -14,6 +14,29 @@ function c9910101.initial_effect(c)
 	e2:SetTarget(c9910101.thtg)
 	e2:SetOperation(c9910101.thop)
 	c:RegisterEffect(e2)
+end
+function c9910101.ordsp(e,tp,tc)
+	local c=e:GetHandler()
+	if c:IsRelateToEffect(e) and Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)~=0 then
+		local lv=aux.SelectFromOptions(tp,{true,aux.Stringid(9910101,0),4},{true,aux.Stringid(9910101,1),6})
+		local e1=Effect.CreateEffect(c)
+		e1:SetType(EFFECT_TYPE_SINGLE)
+		e1:SetCode(EFFECT_CHANGE_LEVEL)
+		e1:SetValue(lv)
+		e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_DISABLE)
+		c:RegisterEffect(e1)
+		if Duel.GetLocationCount(tp,LOCATION_SZONE)>0 and not tc:IsForbidden() then
+			Duel.DisableShuffleCheck()
+			Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
+			local e2=Effect.CreateEffect(c)
+			e2:SetCode(EFFECT_CHANGE_TYPE)
+			e2:SetType(EFFECT_TYPE_SINGLE)
+			e2:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+			e2:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TURN_SET)
+			e2:SetValue(TYPE_SPELL+TYPE_CONTINUOUS)
+			tc:RegisterEffect(e2)
+		end
+	end
 end
 function c9910101.thcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()

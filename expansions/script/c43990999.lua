@@ -35,7 +35,7 @@ function c43990999.initial_effect(c)
 	e4:SetRange(LOCATION_MZONE)
 	e4:SetOperation(c43990999.chainop)
 	c:RegisterEffect(e4)
-	--draw
+	--[[--draw
 	local e5=Effect.CreateEffect(c)
 	e5:SetDescription(aux.Stringid(43990999,2))
 	e5:SetCategory(CATEGORY_DRAW)
@@ -46,7 +46,7 @@ function c43990999.initial_effect(c)
 	e5:SetCountLimit(1)
 	e5:SetTarget(c43990999.drtg)
 	e5:SetOperation(c43990999.drop)
-	c:RegisterEffect(e5)
+	c:RegisterEffect(e5)]]
 	if not SILENT_RUIN_EFFECT_HINT then
 		SILENT_RUIN_EFFECT_HINT = true
 		--CountLimit display

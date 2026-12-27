@@ -8,7 +8,7 @@ function c43990994.initial_effect(c)
 	e1:SetTarget(c43990994.target)
 	e1:SetOperation(c43990994.activate)
 	c:RegisterEffect(e1)
-	--draw
+	--[[--draw
 	--local e0=aux.AddThisCardInGraveAlreadyCheck(c)
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(43990994,2))
@@ -16,12 +16,12 @@ function c43990994.initial_effect(c)
 	e2:SetCode(EVENT_CHAINING)
 	e2:SetProperty(EFFECT_FLAG_DELAY+EFFECT_FLAG_PLAYER_TARGET)
 	e2:SetRange(LOCATION_GRAVE+LOCATION_REMOVED)
-	e2:SetLabelObject(e0)
+	--e2:SetLabelObject(e0)
 	e2:SetCondition(c43990994.cpcon)
 	e2:SetCost(c43990994.cpcost)
 	e2:SetTarget(c43990994.cptg)
 	e2:SetOperation(c43990994.cpop)
-	c:RegisterEffect(e2)
+	c:RegisterEffect(e2)]]
 	--counter
 	Duel.AddCustomActivityCounter(43990994,ACTIVITY_CHAIN,c43990994.chainfilter)
 end

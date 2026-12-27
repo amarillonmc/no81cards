@@ -8,7 +8,7 @@ function c43990997.initial_effect(c)
 	e1:SetTarget(c43990997.target)
 	e1:SetOperation(c43990997.activate)
 	c:RegisterEffect(e1)
-	--to deck
+	--[[--to deck
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(43990997,2))
 	e2:SetCategory(CATEGORY_TODECK)
@@ -20,7 +20,7 @@ function c43990997.initial_effect(c)
 	e2:SetCost(c43990997.tdcost)
 	e2:SetTarget(c43990997.tdtg)
 	e2:SetOperation(c43990997.tdop)
-	c:RegisterEffect(e2)
+	c:RegisterEffect(e2)]]
 end
 function c43990997.tgfilter(c)
 	return c:IsSetCard(0x9510) and c:IsFaceupEx() and c:IsAbleToGrave()
