@@ -17,7 +17,7 @@ function c9910166.filter2(c,ft)
 	return c:IsType(TYPE_FIELD) or ft>=2
 end
 function c9910166.beftd2(e,tp)
-	local g=Duel.GetMatchingGroup(c9910166.setfilter,tp,LOCATION_DECK,0,tc1)
+	local g=Duel.GetMatchingGroup(c9910166.setfilter,tp,LOCATION_DECK,0,nil)
 	if #g==0 then return false end
 	local tc1=Duel.GetDecktopGroup(tp,1):GetFirst()
 	local tc2
@@ -29,17 +29,17 @@ function c9910166.beftd2(e,tp)
 		end
 		if #g>0 and Duel.SelectYesNo(tp,aux.Stringid(9910166,1)) then
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)
-			tc2=g:Select(tp,1,1,tc1)
-			Duel.SSet(tp,Group.FromCards(tc1,tc2))
+			tc2=g:Select(tp,1,1,tc1):GetFirst()
+			if Duel.SSet(tp,Group.FromCards(tc1,tc2))==0 then return false end
 			Duel.ShuffleDeck(tp)
 		else
 			Duel.DisableShuffleCheck()
-			Duel.SSet(tp,tc1)
+			if Duel.SSet(tp,tc1)==0 then return false end
 		end
 	else
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)
-		tc2=g:Select(tp,1,1,nil)
-		Duel.SSet(tp,tc2)
+		tc2=g:Select(tp,1,1,nil):GetFirst()
+		if Duel.SSet(tp,tc2)==0 then return false end
 		Duel.ShuffleDeck(tp)
 	end
 	return true
