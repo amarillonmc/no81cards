@@ -56,30 +56,34 @@ s.side_code=29010551
 		ge0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_SET_AVAILABLE+EFFECT_FLAG_UNCOPYABLE)
 		ge0:SetCondition(s.backon)
 		ge0:SetOperation(s.backop)
-		Duel.RegisterEffect(ge0,tp)
+		Duel.RegisterEffect(ge0,0)
 	end
 end
-function s.repfilter(c,tp)
+function s.repfilter(c)
 	return c:IsLocation(LOCATION_ONFIELD) and c:GetDestination()~=LOCATION_OVERLAY
 end
-function s.repfilter2(c,e)
-	return c:IsLocation(LOCATION_ONFIELD) and c:GetDestination()~=LOCATION_OVERLAY and c~=e:GetHandler()
-end
 function s.reptg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return eg:IsExists(s.repfilter,1,nil,tp) and e:GetHandler():GetFlagEffect(29010549)>0 end
-	local g=eg:Filter(s.repfilter2,nil,e)
+	local c=e:GetHandler()
+	if chk==0 then return eg:IsExists(s.repfilter,1,c) and e:GetHandler():GetFlagEffect(29010549)>0 end
+	local g=eg:Filter(s.repfilter,c)
 	e:SetLabelObject(g)
 	return true
 end
 function s.repval(e,c)
-	return s.repfilter(c,e:GetHandlerPlayer())
+	return s.repfilter(c)
 end
 function s.repop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local g=e:GetLabelObject()
 	if not c:IsLocation(LOCATION_MZONE) then return end
 	if #g>0 then
-		Duel.Overlay(c,Group.FromCards(g))
+		for tc in aux.Next(g) do
+			local og=tc:GetOverlayGroup()
+			if #og>0 then
+		 	Duel.SendtoGrave(og,REASON_RULE)
+			end
+		end
+		Duel.Overlay(c,g)
 	end
 end
 function s.poscon1(e,tp,eg,ep,ev,re,r,rp)

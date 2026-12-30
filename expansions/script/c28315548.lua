@@ -62,7 +62,7 @@ function c28315548.spop(e,tp,eg,ep,ev,re,r,rp)
 	local tg=Duel.GetTargetsRelateToChain()
 	if c:IsRelateToChain() and Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)~=0 and Duel.SendtoDeck(tg,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)~=0 then
 		local lg=Duel.GetMatchingGroup(c28315548.lvfilter,tp,LOCATION_MZONE,0,nil)
-		if not Duel.GetOperatedGroup():IsExists(Card.IsLocation,1,nil,LOCATION_DECK+LOCATION_EXTRA) or lg:GetClassCount(Card.GetLevel)==1 or not Duel.SelectYesNo(tp,aux.Stringid(28315548,3)) then return end
+		if not Duel.GetOperatedGroup():IsExists(Card.IsLocation,1,nil,LOCATION_DECK+LOCATION_EXTRA) or #lg==0 or lg:GetClassCount(Card.GetLevel)==1 or not Duel.SelectYesNo(tp,aux.Stringid(28315548,3)) then return end
 		Duel.BreakEffect()
 		Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(28315548,4))
 		local tc=lg:Select(tp,1,1,nil):GetFirst()
