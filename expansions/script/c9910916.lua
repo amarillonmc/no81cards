@@ -67,14 +67,11 @@ function c9910916.descon(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetChainInfo(ev,CHAININFO_TARGET_CARDS)
 	return Duel.GetFlagEffect(tp,9910916)<1 and re:IsHasProperty(EFFECT_FLAG_CARD_TARGET) and g and g:IsContains(e:GetHandler())
 end
-function c9910916.setfilter(c)
-	return c:IsCode(9910916) and not c:IsForbidden()
-end
 function c9910916.desop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_CARD,0,9910916)
 	Duel.RegisterFlagEffect(tp,9910916,RESET_PHASE+PHASE_END,0,1)
 	if Duel.Destroy(e:GetHandler(),REASON_EFFECT)==0 or Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local g1=Duel.SelectMatchingCard(tp,c9910916.spfilter,tp,LOCATION_DECK,0,1,1,nil,e,tp)
-	if #g1>0 then Duel.SpecialSummon(g1,0,tp,tp,false,false,POS_FACEUP) end
+	local g=Duel.SelectMatchingCard(tp,c9910916.spfilter,tp,LOCATION_DECK,0,1,1,nil,e,tp)
+	if #g>0 then Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP) end
 end
